@@ -1,3 +1,5 @@
+> **Independent development baseline:** This repository now starts from the owner-supplied Piyush allocation snapshot. Read [CLAUDE.md](CLAUDE.md), [baseline provenance](docs/BASELINE_IMPORT.md), [enhancement plan](docs/ENHANCEMENT_PLAN.md) and [first Claude task](docs/CLAUDE_NEXT_TASK.md). The earlier FastAPI/React preview remains in Git history at `ea7f405`. The original README below describes an older stage; current code contains Modules 1–9.
+
 # Allocation — GRC base file builder
 
 A Flask app that builds the GRC-based allocation base file as **4 independent
