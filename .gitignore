@@ -1,8 +1,23 @@
-__pycache__/
-.pytest_cache/
-.venv/
-*.db
-*.db-*
+# secrets / local env
 .env
-node_modules/
-frontend/dist/
+.venv/
+__pycache__/
+*.pyc
+
+# generated output and logs
+output/
+*.log
+app_log.txt
+
+# large data extracts at the project root (hundreds of MB)
+/*.csv
+
+# backups and scratch
+*.bak*
+_bak_*/
+**/_bak_*/
+scratch_*
+~$*
+
+# office temp / local tracker
+Project_Tracker_Allocation.xlsx

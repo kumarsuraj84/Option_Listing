@@ -1,0 +1,1 @@
+-- Drop CREATE OR REPLACE VIEW ... SQL files here, one per view.

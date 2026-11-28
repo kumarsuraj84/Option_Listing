@@ -1,0 +1,99 @@
+{
+ "grc_raw": {
+  "label": "Goods receipt (stock to distribute)",
+  "step": "00",
+  "file": "GRC_RAW",
+  "tables": "MISRETAIL.CUBE$PURCHASE + REPORT.V_ITEM_MASTER_V2",
+  "vars": [],
+  "sql": "\n    WITH base AS (\n        SELECT TRUNC(ENTRY_DATE,'DD') GRC_DATE,\n            SITECODE,\n            BARCODE,\n            SUM(ENTRY_QTY)  AS GRC_QTY,\n            SUM(NETAMT)     AS GRC_NETAMT\n        FROM MISRETAIL.CUBE$PURCHASE\n        WHERE CUBENAME = 'GRC_ANA'\n          AND TRUNC(ENTRY_DATE,'DD') >= TO_DATE(SYSDATE-365)\n          AND TRUNC(ENTRY_DATE,'DD') <= TO_DATE(SYSDATE-1)\n          AND BARCODE IN (\n              SELECT DISTINCT ICODE\n              FROM   REPORT.V_ITEM_MASTER_V2\n              WHERE  SUBSTR(SEASON, 1, 4) IN ('AW26', 'SS26')\n                AND  DIVISION IN ('KIDS', 'LADIES', 'MENS')\n                AND  ATTRIBUTE1 in ('LT WINTER','PREWINTER') \n                --AND SITECODE = 420\n          )\n        GROUP BY TRUNC(ENTRY_DATE,'DD'),SITECODE, BARCODE\n    )\n    SELECT GRC_DATE,\n        B.DIVISION,\n        B.SECTION,\n        B.DEPARTMENT,\n        B.DISPLAY_TYPE,\n        B.DESC6_FILTER,\n        A.BARCODE,\n        B.ARTICLE_NAME,\n        B.MRP,\n        B.SZ_GRP,\n        B.ATTRIBUTE1,\n        B.COLOR,\n        B.CONCEPT_NEW,\n        B.DESC3,\n        B.CAT1,\n        A.SITECODE,\n        A.GRC_QTY,\n        A.GRC_NETAMT\n    FROM base A\n    LEFT JOIN REPORT.V_ITEM_MASTER_V2 B ON A.BARCODE = B.ICODE\n"
+ },
+ "req_raw": {
+  "label": "Store requirement per article x MRP x size group",
+  "step": "00",
+  "file": "REQ_RAW",
+  "tables": "CK_A2166.V_MRP_REQ_APPS_PW",
+  "vars": [],
+  "sql": "\n    SELECT *\n    FROM CK_A2166.V_MRP_REQ_APPS_PW\n    WHERE REQ > 0\n    AND ATTRIBUTE1 in ('LT WINTER','PREWINTER')\n"
+ },
+ "store_master": {
+  "label": "Store -> grade mapping",
+  "step": "00",
+  "file": "STORE_MASTER",
+  "tables": "MISRETAIL.T_STORE_OPENING_DATE",
+  "vars": [],
+  "sql": "\n    SELECT SITE_CODE, STORE_NAME, STORE_GRADE, STORE_TAG,\n           CITY_NAME, STATE, DISTRICT, CLUSTER_TYPE,\n           OPENING_DATE, STORE_STATUS\n    FROM MISRETAIL.T_STORE_OPENING_DATE\n"
+ },
+ "art_grid": {
+  "label": "Article-level colour grid (max colours per grade)",
+  "step": "00",
+  "file": "ART_GRID",
+  "tables": "REPORT.T_GRID",
+  "vars": [],
+  "sql": "\n    SELECT ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT,\n           ARTICLE_NAME, DISPLAY_TYPE,DESC6_FILTER,\n           GRADE  STORE_GRADE,\n           MAX_VALUE GRID\n    FROM REPORT.T_GRID\n    WHERE ATTRIBUTE1 in ('LT WINTER','PREWINTER')\n"
+ },
+ "prepack_avg": {
+  "label": "Pieces per prepack per article",
+  "step": "00",
+  "file": "PREPACK_AVG",
+  "tables": "REPORT.T_PREPACK_AVG",
+  "vars": [],
+  "sql": "\n    SELECT ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT,\n           DISPLAY_TYPE, ARTICLE_NAME, SEASON, PREPACK\n    FROM REPORT.T_PREPACK_AVG\n"
+ },
+ "prev_allocation": {
+  "label": "Previous allocation; LIST_TAG=YES rows are frozen",
+  "step": "00",
+  "file": "PREV_ALLOCATION",
+  "tables": "REPORT.T_CLR_CONCEPT_AW26_V1",
+  "vars": [],
+  "sql": "\n    SELECT STORE, DEPARTMENT, DISPLAY_TYPE, ARTICLE_NAME, MRP, SZ_GRP,\n           CONCEPT_NEW, COLOR, COLOUR_FAMILY, FINAL_ALLOCATE_QTY,\n           LIST_TAG, LIST_DATE, DATA_SOURCE\n    FROM REPORT.T_CLR_CONCEPT_AW26_V1\n"
+ },
+ "mc_req_apps": {
+  "label": "Store x department x display aggregate REQ (priority key)",
+  "step": "00",
+  "file": "MC_REQ_APPS",
+  "tables": "CK_A2166.V_MC_REQ_APPS_2",
+  "vars": [],
+  "sql": "\n    SELECT STORE_NAME STORE, DEPARTMENT, DISPLAY_TYPE, REQ\n    FROM CK_A2166.V_MC_REQ_APPS_2\n    ORDER BY REQ DESC\n"
+ },
+ "color_family": {
+  "label": "Colour -> colour-family master",
+  "step": "00",
+  "file": "COLOR_FAMILY",
+  "tables": "REPORT.T_COLOR_FAMILY",
+  "vars": [],
+  "sql": "\n    SELECT DESC2, COLOR_FAMILY\n    FROM REPORT.T_COLOR_FAMILY\n"
+ },
+ "sale_raw": {
+  "label": "Store sales for the GRC date range (floors REQ at sales)",
+  "step": "00",
+  "file": "SALE_RAW",
+  "tables": "MISRETAIL.T_CUSTOM_COGS",
+  "vars": [
+   "sale_date_filter"
+  ],
+  "sql": "\n    WITH T_BASE_SL AS (\n        SELECT *\n        FROM MISRETAIL.T_CUSTOM_COGS\n        WHERE {sale_date_filter}\n          AND BARCODE IN (\n              SELECT DISTINCT ICODE\n              FROM   REPORT.V_ITEM_MASTER_V2\n              WHERE  SUBSTR(SEASON, 1, 4) IN ('AW26', 'SS26')\n                AND  DIVISION IN ('KIDS', 'LADIES', 'MENS')\n                AND  ATTRIBUTE1 in ('LT WINTER','PREWINTER')\n          )\n    ),\n    T_STORE AS (\n        SELECT * FROM MISRETAIL.T_STORE_OPENING_DATE\n    ),\n    T_ITEM_M AS (\n        SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE,\n               DEPARTMENT, ARTICLE_NAME, MRP, SEASON, TABLE_NO,\n               CAT1, CAT2, CAT3, CAT4, CAT5, CAT6,\n               DESC1, COLOR, DESC3, DESC4, DESC5, DESC6,\n               DESC6_FILTER, STANDARD_RATE, LAST_IN_RATE,\n               STOCKINDATE, OPTION_LEVEL, CONCEPT_NEW\n        FROM REPORT.V_ITEM_MASTER_V2\n    ),\n    T_BASE_SALE AS (\n        SELECT\n            B.STORE_NAME     AS STORE,\n            B.CITY_NAME      AS CITY,\n            B.STATE,\n            B.DISTRICT       AS ZONE,\n            B.STORE_TAG,\n            B.OPENING_DATE   AS ST_OPN_DT,\n            B.CLUSTER_TYPE   AS CL_TY,\n            B.STORE_GRADE    AS ST_GRD,\n            C.ATTRIBUTE1, C.DIVISION, C.SECTION, C.DISPLAY_TYPE,\n            C.DEPARTMENT, C.ARTICLE_NAME, C.MRP, C.SEASON,\n            C.TABLE_NO, C.CAT1, C.CAT2, C.CAT3, C.CAT4, C.CAT5, C.CAT6,\n            C.DESC1, C.COLOR, C.DESC3, C.DESC4, C.DESC5, C.DESC6,\n            C.DESC6_FILTER, C.STANDARD_RATE, C.LAST_IN_RATE,\n            C.STOCKINDATE, C.OPTION_LEVEL, C.CONCEPT_NEW,\n            A.BARCODE,\n            TRUNC(A.BILLDATE, 'MM')  AS BILL_MONTH,\n            A.CUSTOM_SL_Q            AS SL_Q,\n            A.CUSTOM_SL_V            AS SL_V,\n            A.CUSTOM_COGS_V          AS COGS_V,\n            A.TAXAMT                 AS TAX_V\n        FROM T_BASE_SL A\n        LEFT JOIN T_STORE   B ON A.SITECODE = B.SITE_CODE\n        LEFT JOIN T_ITEM_M  C ON A.BARCODE  = C.ICODE\n    )\n    SELECT\n        STORE, CITY, STATE, ZONE, STORE_TAG, ST_OPN_DT, CL_TY, ST_GRD,\n        ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT,\n        ARTICLE_NAME, MRP, SEASON, TABLE_NO,\n        CAT1, CAT2, CAT3, CAT4, CAT5, CAT6,\n        DESC1, COLOR, DESC3, DESC4, DESC5, DESC6, DESC6_FILTER,\n        STANDARD_RATE, LAST_IN_RATE, STOCKINDATE, OPTION_LEVEL, CONCEPT_NEW,\n        BARCODE, BILL_MONTH,\n        SUM(SL_Q)   AS SL_Q,\n        SUM(SL_V)   AS SL_V,\n        SUM(COGS_V) AS COGS_V,\n        SUM(TAX_V)  AS TAX_V\n    FROM T_BASE_SALE\n    GROUP BY\n        STORE, CITY, STATE, ZONE, STORE_TAG, ST_OPN_DT, CL_TY, ST_GRD,\n        ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT,\n        ARTICLE_NAME, MRP, SEASON, TABLE_NO,\n        CAT1, CAT2, CAT3, CAT4, CAT5, CAT6,\n        DESC1, COLOR, DESC3, DESC4, DESC5, DESC6, DESC6_FILTER,\n        STANDARD_RATE, LAST_IN_RATE, STOCKINDATE, OPTION_LEVEL, CONCEPT_NEW,\n        BARCODE, BILL_MONTH\n"
+ },
+ "ly_sale_raw": {
+  "label": "Sales since 01-Jan-2024 for the last-year hold rule",
+  "step": "00",
+  "file": "LY_SALE_RAW",
+  "tables": "MISRETAIL.T_CUSTOM_COGS",
+  "vars": [
+   "ly_sale_date_filter"
+  ],
+  "sql": "\n    WITH T_BASE_SL AS (\n        SELECT *\n        FROM MISRETAIL.T_CUSTOM_COGS\n        WHERE {ly_sale_date_filter}\n          AND BARCODE IN (\n              SELECT DISTINCT ICODE\n              FROM   REPORT.V_ITEM_MASTER_V2\n              WHERE  SUBSTR(SEASON, 1, 4) IN ('AW26', 'SS26')\n                AND  DIVISION IN ('KIDS', 'LADIES', 'MENS')\n                AND  ATTRIBUTE1 in ('LT WINTER','PREWINTER')\n          )\n    ),\n    T_STORE AS (\n        SELECT * FROM MISRETAIL.T_STORE_OPENING_DATE\n    ),\n    T_ITEM_M AS (\n        SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE,\n               DEPARTMENT, ARTICLE_NAME, MRP, SEASON,\n               DESC1, COLOR, CONCEPT_NEW, OPTION_LEVEL\n        FROM REPORT.V_ITEM_MASTER_V2\n    ),\n    T_BASE_SALE AS (\n        SELECT\n            B.STORE_NAME     AS STORE,\n            B.STORE_GRADE    AS ST_GRD,\n            C.DEPARTMENT,\n            C.DISPLAY_TYPE,\n            C.ARTICLE_NAME,\n            C.MRP,\n            C.CONCEPT_NEW,\n            C.COLOR,\n            A.BARCODE,\n            A.CUSTOM_SL_Q    AS SL_Q\n        FROM T_BASE_SL A\n        LEFT JOIN T_STORE   B ON A.SITECODE = B.SITE_CODE\n        LEFT JOIN T_ITEM_M  C ON A.BARCODE  = C.ICODE\n    )\n    SELECT\n        STORE, ST_GRD, DEPARTMENT, DISPLAY_TYPE,\n        ARTICLE_NAME, MRP, CONCEPT_NEW, COLOR,\n        SUM(SL_Q)  AS SL_Q\n    FROM T_BASE_SALE\n    WHERE STORE IS NOT NULL\n      AND COLOR IS NOT NULL\n    GROUP BY\n        STORE, ST_GRD, DEPARTMENT, DISPLAY_TYPE,\n        ARTICLE_NAME, MRP, CONCEPT_NEW, COLOR\n    ORDER BY STORE, DEPARTMENT, SL_Q DESC\n"
+ },
+ "sellthrough": {
+  "label": "Last-year sell-through (store x dept x colour x month)",
+  "step": "07",
+  "file": "SellThrough",
+  "tables": "MISRETAIL.T_CUSTOM_COGS + REPORT.T_MONTH_WISE_STK_DETAIL + SSRK.ITEM_MV",
+  "vars": [
+   "_window_from",
+   "_window_to",
+   "attr1_filter",
+   "season_clause"
+  ],
+  "sql": "\nWITH T_STORE AS (\n    SELECT SITE_CODE, STORE_NAME\n    FROM MISRETAIL.T_STORE_OPENING_DATE\n),\nT_ITEM AS (\n    SELECT ICODE, DESC2, ATTRIBUTE1, DIVISION, SECTION,\n           INVITEM_UDFSTRING06 AS DISP_TYPE, DEPARTMENT,\n           SUBSTR(INVITEM_UDFSTRING03,1,4) AS SEASON\n    FROM SSRK.ITEM_MV\n    WHERE ATTRIBUTE1 = '{attr1_filter}'\n    {season_clause}\n),\nT_SALE_BASE AS (\n    SELECT A.SITECODE, B.STORE_NAME, C.DESC2, C.ATTRIBUTE1,\n           C.DIVISION, C.SECTION, C.DISP_TYPE, C.DEPARTMENT,\n           TRUNC(A.BILLDATE,'MM') AS BILL_MONTH,\n           SUM(A.CUSTOM_SL_Q) AS SL_Q,\n           SUM(A.CUSTOM_SL_V) AS SL_V\n    FROM MISRETAIL.T_CUSTOM_COGS A\n    LEFT JOIN T_STORE B ON A.SITECODE  = B.SITE_CODE\n    LEFT JOIN T_ITEM  C ON A.BARCODE   = C.ICODE\n    WHERE C.ICODE IS NOT NULL\n      AND TRUNC(A.BILLDATE) >= DATE '{_window_from}'\n      AND TRUNC(A.BILLDATE) <= DATE '{_window_to}'\n    GROUP BY A.SITECODE, B.STORE_NAME, C.DESC2, C.ATTRIBUTE1,\n             C.DIVISION, C.SECTION, C.DISP_TYPE, C.DEPARTMENT,\n             TRUNC(A.BILLDATE,'MM')\n),\nT_STOCK_BASE AS (\n    SELECT A.ADMSITE_CODE AS SITECODE, B.STORE_NAME, C.DESC2, C.ATTRIBUTE1,\n           C.DIVISION, C.SECTION, C.DISP_TYPE, C.DEPARTMENT,\n           TRUNC(A.START_DATE,'MM') AS STK_MONTH,\n           SUM(A.OPN_Q)       AS OPN_Q,\n           SUM(A.CLOS_STK_Q)  AS CLOS_STK_Q\n    FROM REPORT.T_MONTH_WISE_STK_DETAIL A\n    LEFT JOIN T_STORE B ON A.ADMSITE_CODE = B.SITE_CODE\n    LEFT JOIN T_ITEM  C ON A.BARCODE      = C.ICODE\n    WHERE C.ICODE IS NOT NULL\n      AND TRUNC(A.START_DATE) >= DATE '{_window_from}'\n      AND TRUNC(A.START_DATE) <= DATE '{_window_to}'\n    GROUP BY A.ADMSITE_CODE, B.STORE_NAME, C.DESC2, C.ATTRIBUTE1,\n             C.DIVISION, C.SECTION, C.DISP_TYPE, C.DEPARTMENT,\n             TRUNC(A.START_DATE,'MM')\n)\nSELECT\n    NVL(A.SITECODE,    B.SITECODE)    AS SITECODE,\n    NVL(A.STORE_NAME,  B.STORE_NAME)  AS STORE_NAME,\n    NVL(A.DESC2,       B.DESC2)       AS DESC2,\n    NVL(A.ATTRIBUTE1,  B.ATTRIBUTE1)  AS ATTRIBUTE1,\n    NVL(A.DIVISION,    B.DIVISION)    AS DIVISION,\n    NVL(A.SECTION,     B.SECTION)     AS SECTION,\n    NVL(A.DISP_TYPE,   B.DISP_TYPE)   AS DISP_TYPE,\n    NVL(A.DEPARTMENT,  B.DEPARTMENT)  AS DEPARTMENT,\n    NVL(A.BILL_MONTH,  B.STK_MONTH)   AS MONTH_DT,\n    NVL(A.SL_Q, 0)                    AS SL_Q,\n    NVL(A.SL_V, 0)                    AS SL_V,\n    NVL(B.OPN_Q, 0)                   AS OPN_Q,\n    NVL(B.CLOS_STK_Q, 0)              AS CLOS_STK_Q\nFROM T_SALE_BASE A\nFULL OUTER JOIN T_STOCK_BASE B\nON  A.SITECODE   = B.SITECODE\nAND A.DESC2      = B.DESC2\nAND A.ATTRIBUTE1 = B.ATTRIBUTE1\nAND A.DIVISION   = B.DIVISION\nAND A.SECTION    = B.SECTION\nAND A.DISP_TYPE  = B.DISP_TYPE\nAND A.DEPARTMENT = B.DEPARTMENT\nAND A.BILL_MONTH = B.STK_MONTH\n"
+ }
+}

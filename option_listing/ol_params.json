@@ -1,0 +1,34 @@
+{
+  "dispatch_ratio_by_phase": {
+    "PLANNED": 0.85,
+    "READY": 1.0
+  },
+  "dispatch_ratio": 0.85,
+  "allocation_strategy": "concentrate",
+  "allocation_min_fill": 0.85,
+  "min_fill_rate": 0.85,
+  "concept_cap": {
+    "A+": 120,
+    "A": 100,
+    "B+": 80,
+    "B": 60,
+    "C": 40,
+    "D": 30
+  },
+  "ly_st_poor_threshold": 0.15,
+  "ly_contrib_poor_threshold": 0.02,
+  "ready_cat1_top_n": 2,
+  "sellthrough_months": 12,
+  "st_high": 0.6,
+  "st_medium": 0.3,
+  "min_months_history": 1,
+  "rr_reclaim_enabled": true,
+  "rr_max_rounds": 10,
+  "rr_target_yes_share": 1.0,
+  "rr_restore_unplaceable": true,
+  "rr_treat_full_req_as_listable": false,
+  "sz_gap_recon_enabled": true,
+  "sz_gap_haircut": 1.0,
+  "sz_gap_min_residual": 1,
+  "sz_gap_assumed_stock": 0
+}

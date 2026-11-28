@@ -1,0 +1,1674 @@
+{
+  "alloc_level_rules": {
+    "enabled": true,
+    "label": "V_ALLOCATION_LEVEL rules (Python recompute, feeds OPTION_REQ's option_alloc_level)"
+  },
+  "alloc_rules": {
+    "enabled": true,
+    "label": "V_ALLOCATION rules (Python recompute, feeds SPARKY_REQ + BARCODE_REQ)"
+  },
+  "allocation": {
+    "barcode_col": "BARCODE",
+    "blank_req_policy": "skip",
+    "enabled": true,
+    "exclude_when": [
+      {
+        "col": "BLOCKED",
+        "op": "eq",
+        "value": "Y"
+      },
+      {
+        "col": "MANUAL_EXCLUDE",
+        "op": "eq",
+        "value": "Y"
+      },
+      {
+        "col": "CAT6_LIST",
+        "op": "eq",
+        "value": "N"
+      },
+      {
+        "col": "MC_LISTING",
+        "op": "eq",
+        "value": "N"
+      }
+    ],
+    "grc_col": "GRC_Q",
+    "group_cols": [
+      "STORE_NAME",
+      "DEPARTMENT",
+      "DISPLAY_TYPE"
+    ],
+    "include_option_tags": [
+      "YES",
+      ""
+    ],
+    "label": "Final allocation",
+    "max_col": "MAX_VALUE",
+    "max_rounds": 3,
+    "min_col": "MIN_VALUE",
+    "order": "asc",
+    "order_col": "FILL_RATE",
+    "pack_col": "DESC4"
+  },
+  "art2_rules": {
+    "bucket_days": 30,
+    "enabled": true,
+    "label": "ART chain-2 rules (V_PROJ_ART/V_PBS_ART/V_ST_STK_ART/ST_ART_MSTR/V_ART_ALLOCATION/V_SL_TGT_ART/V_LAST_4WK_SL_ST_ART)"
+  },
+  "art_rules": {
+    "achv_cap_a_grade": 1.25,
+    "achv_cap_other": 1.5,
+    "achv_floor_default": 1,
+    "achv_floor_pbs_fill": 1,
+    "achv_no_grid_default": 1,
+    "bucket_days": 30,
+    "default_aw_surge": 1,
+    "default_v3_surge": 1,
+    "enabled": true,
+    "label": "ARTICLE_REQ rules (Python recompute of V_ART_REQ_APPS_2)",
+    "nso_months": 2,
+    "pbs_fill_threshold": 0.8,
+    "special_store": "BWR",
+    "special_store_days": 45,
+    "view_version": "v2"
+  },
+  "barcode_rules": {
+    "default_bucket_days": 48,
+    "default_max_value": 2,
+    "enabled": true,
+    "grid_bplus_addend": 3,
+    "grid_default_addend": 2,
+    "grid_ready_fixed": 4,
+    "grid_regular_multiplier": 2,
+    "grid_summer_multiplier": 3,
+    "inner_bucket_days": 72,
+    "label": "BARCODE_REQ rules (Python recompute of V_BARCODE_REQ_APPS_GRC_V3)",
+    "lower_bucket_days": 12,
+    "ready_bucket_multiplier": 4,
+    "size_big_days": 6,
+    "size_bucket_days": 12,
+    "sl_pbs_multiplier": 30,
+    "v3_grid_ap_bplus_addend": 3,
+    "v3_grid_default_addend": 2,
+    "v3_grid_regular_multiplier": 3,
+    "view_version": "v3"
+  },
+  "block_list_rules": {
+    "enabled": true,
+    "label": "V_STORE_ICODE_BLOCK_LIST rules (Python recompute, feeds BARCODE_REQ)"
+  },
+  "cat6_rules": {
+    "default": "N",
+    "enabled": true,
+    "rules": [
+      {
+        "cat6_in": [
+          "BRNZ|BB|EID",
+          "EID",
+          "EID SPL"
+        ],
+        "label": "EID festival",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "FESTIVAL_GROUPING",
+            "op": "like",
+            "value": "%EID%"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "A+"
+        ],
+        "label": "A+ grade",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_GRADE",
+            "op": "eq",
+            "value": "A+"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "N|A+"
+        ],
+        "label": "North or A+",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_GRADE",
+            "op": "eq",
+            "value": "A+"
+          },
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "N|A|A+"
+        ],
+        "label": "North or A/A+",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_GRADE",
+            "op": "in",
+            "values": [
+              "A+",
+              "A"
+            ]
+          },
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "A|A+",
+          "A|A+|BB"
+        ],
+        "label": "A/A+ grade",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_GRADE",
+            "op": "in",
+            "values": [
+              "A+",
+              "A"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "A|B"
+        ],
+        "label": "A to B grade",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_GRADE",
+            "op": "in",
+            "values": [
+              "A+",
+              "A",
+              "B+",
+              "B"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|ASSAM"
+        ],
+        "label": "Bihar + Assam",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "ASSAM",
+              "BIHAR"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "ASSAM|TRIPURA|OD|JH"
+        ],
+        "label": "Assam / Tripura / Orissa / Jharkhand",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "ASSAM",
+              "TRIPURA",
+              "ORISSA",
+              "JHARKHAND"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "NEPAL"
+        ],
+        "label": "Nepal stores (JGB, NTV)",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_NAME",
+            "op": "in",
+            "values": [
+              "JGB",
+              "NTV"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|B1G1|N|NCR",
+          "BRNZ|N|NCR",
+          "TABL|N|NCR"
+        ],
+        "label": "North / NCR",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH",
+              "NCR"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR",
+          "BRNZ|B1G1|BR",
+          "BRNZ|BB BHR",
+          "BRNZ|BR"
+        ],
+        "label": "Bihar",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "BIHAR"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|POOJA|B1G1",
+          "BRNZ|PUJA|COMP",
+          "PUJA",
+          "PUJA FESTIVE"
+        ],
+        "label": "Puja (NE + Bihar-Puja)",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH EAST",
+              "BIHAR-PUJA"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "OD|NE|E|PUJA"
+        ],
+        "label": "Orissa / NE / East / Puja",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH EAST",
+              "EAST",
+              "BIHAR-PUJA"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|N|NCR|JK",
+          "N|NCR|JK|BIG_SZ"
+        ],
+        "label": "North / NCR / JK",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH",
+              "NCR",
+              "JK"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "NCR|JK|RAJ|BIG_SZ"
+        ],
+        "label": "NCR / JK",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NCR",
+              "JK"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|OD"
+        ],
+        "label": "Bihar + Orissa",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "ORISSA",
+              "BIHAR"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|BB|KTH,PNA,KPC"
+        ],
+        "label": "PNA / KTH / KPC stores",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_NAME",
+            "op": "in",
+            "values": [
+              "PNA",
+              "KTH",
+              "KPC"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|UP",
+          "BR|UP|BB"
+        ],
+        "label": "Bihar + UP",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "UP",
+              "BIHAR"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "OD|UP|BR",
+          "BR|UP|OD"
+        ],
+        "label": "UP + Bihar + Orissa",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "UP",
+              "BIHAR",
+              "ORISSA"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|BB|JK",
+          "JK",
+          "JK|B1G1",
+          "TABL|JK",
+          "BRNZ|JK",
+          "TABL|B1G1|JK"
+        ],
+        "label": "Jammu Kashmir stores",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "eq",
+            "value": "JK"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "TABL|A|A+|JK"
+        ],
+        "label": "JK or A/A+",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "eq",
+            "value": "JK"
+          },
+          {
+            "col": "STORE_GRADE",
+            "op": "in",
+            "values": [
+              "A",
+              "A+"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "DELHI|JK"
+        ],
+        "label": "Delhi or JK",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "eq",
+            "value": "JK"
+          },
+          {
+            "col": "STATE",
+            "op": "eq",
+            "value": "NEW DELHI"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "KATIHAR"
+        ],
+        "label": "Katihar (KHR store)",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STORE_NAME",
+            "op": "eq",
+            "value": "KHR"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "NCR|JK",
+          "TABL |NCR|JK",
+          "TABL|NCR|JK"
+        ],
+        "label": "NCR cluster",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "CLUSTER_TYPE",
+            "op": "eq",
+            "value": "NCR"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "NCR"
+        ],
+        "label": "NCR district",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "eq",
+            "value": "NCR"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|B1G1|N|NCR|JK"
+        ],
+        "label": "NCR cluster or North district",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "CLUSTER_TYPE",
+            "op": "eq",
+            "value": "NCR"
+          },
+          {
+            "col": "DISTRICT",
+            "op": "eq",
+            "value": "NORTH"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|N"
+        ],
+        "label": "North district",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "eq",
+            "value": "NORTH"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "NORTH EAST",
+          "NE",
+          "BRNZ|BB NORTH EAST"
+        ],
+        "label": "North East district",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "eq",
+            "value": "NORTH EAST"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "OD"
+        ],
+        "label": "Orissa state",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "eq",
+            "value": "ORISSA"
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "N|CG|MP"
+        ],
+        "label": "North / CG / MP",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "CH",
+              "MP"
+            ]
+          },
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BRNZ|N|NE"
+        ],
+        "label": "North East + North",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "DISTRICT",
+            "op": "in",
+            "values": [
+              "NORTH EAST",
+              "NORTH"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|JH|ASM",
+          "BR|JH|ASM|BB"
+        ],
+        "label": "Assam + Bihar + Jharkhand",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "ASSAM",
+              "BIHAR",
+              "JHARKHAND"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|JH|BB"
+        ],
+        "label": "Bihar + Jharkhand",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "BIHAR",
+              "JHARKHAND"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|JH|UP",
+          "BR|JH|UP|BB",
+          "BR|UP|JH",
+          "BR|UP|JH|BB"
+        ],
+        "label": "Bihar + Jharkhand + UP",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "BIHAR",
+              "JHARKHAND",
+              "UP"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|UP|ASM"
+        ],
+        "label": "Bihar + UP + Assam",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "BIHAR",
+              "ASSAM",
+              "UP"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "BR|UP|JH|ASM",
+          "BR|UP|JH|ASM|BB"
+        ],
+        "label": "Bihar + UP + Jharkhand + Assam",
+        "result": "Y",
+        "when_any": [
+          {
+            "col": "STATE",
+            "op": "in",
+            "values": [
+              "BIHAR",
+              "ASSAM",
+              "UP",
+              "JHARKHAND"
+            ]
+          }
+        ]
+      },
+      {
+        "cat6_in": [
+          "-",
+          "BRNZ",
+          "BRNZ/B1G1",
+          "BRNZ|B1G1",
+          "NON_TABLE",
+          "TABL",
+          "TABL|BB",
+          "XCLV",
+          "BRNZ|BB",
+          "BRNZ|JFM",
+          "BRNZB1G1",
+          "BRNZBB",
+          "GOLD",
+          "MMSM",
+          "PLANNED ORDER|SS25",
+          "SLVR",
+          "BRNZ|BB GOLD",
+          "BRNZ|COMP",
+          "BRNZ|PUJA|COMP",
+          "TABL|B1G1",
+          "TABLB1G1",
+          "TABLE",
+          "JFM",
+          "BRNZ|15% OFF",
+          "TABL|JFM",
+          "B1G1",
+          "TABL|JAS|B1G1",
+          "30%OFF",
+          "TABL|GOLD",
+          "BRNZ|JAS|B1G1",
+          "B2G1FREE",
+          "OLD-BARCODE_BRNZ|JFM",
+          "GOLD|JFM",
+          "FREE",
+          "OLD-BARCODE_BRNZ",
+          "BRNZ|BB|SPACE",
+          "BRNZ|15%OFF",
+          "OLD-BARCODE",
+          "BRZN",
+          "15% OFF",
+          "BRNZ/JFM",
+          "BRZN/BB",
+          "OLD-BARCODE_B1G1",
+          "READY",
+          "TABL|COM",
+          "PLANNED ORDER|SS26",
+          "199/- B1 G1",
+          "AW25",
+          "BRNZ|50%OFF",
+          "TABL|COMP",
+          "PLANNED ORDER|SS24",
+          "BRNZ|25% OFF",
+          "30|F",
+          "50%OFF",
+          "LMPP",
+          "SLVR|JFM",
+          "OLD-BARCODE_JFM",
+          " 51/- RS OFF",
+          "20%OFF",
+          "BRNZ|COM",
+          "MIX",
+          "UNDEFINED",
+          "DUMMY",
+          "OLD-BARCODE_SILVER",
+          "SS26",
+          "BRNZ|JAS",
+          "OLD-BARCODE_50%OFF",
+          "99",
+          "TABL|SLVR",
+          "PLANNED ORDER|AW25",
+          "BRNZJFM",
+          "COMBO PACK",
+          "TABL|JAS",
+          "25%OFF"
+        ],
+        "label": "Unconditional pass tags (no store condition)",
+        "result": "Y",
+        "when_any": []
+      }
+    ]
+  },
+  "csv_files": {
+    "a2_last4wk_item_mv": "a2_last4wk_item_mv.csv",
+    "a2_last4wk_sales_raw": "a2_last4wk_sales_raw.csv",
+    "a2_mc_str": "a2_mc_str.csv",
+    "a2_proj_raw": "a2_proj_raw.csv",
+    "a2_sale_raw": "a2_sale_raw.csv",
+    "a2_st_stk_raw": "a2_st_stk_raw.csv",
+    "a2_store_mstr_raw": "a2_store_mstr_raw.csv",
+    "a2_tgt_raw": "a2_tgt_raw.csv",
+    "alloc_base_raw": "alloc_base_raw.csv",
+    "alloc_item_mv": "alloc_item_mv.csv",
+    "alloc_level_item_raw": "alloc_level_item_raw.csv",
+    "alloc_level_tgt_raw": "alloc_level_tgt_raw.csv",
+    "alloc_td_sto_raw": "alloc_td_sto_raw.csv",
+    "art_achv_grid": "art_achv_grid.csv",
+    "art_alloc_raw": "art_alloc_raw.csv",
+    "art_aw_surge": "art_aw_surge.csv",
+    "art_last_4wk_sl": "art_last_4wk_sl.csv",
+    "art_peak_summer": "art_peak_summer.csv",
+    "art_sl_tgt": "art_sl_tgt.csv",
+    "art_v3_surge": "art_v3_surge.csv",
+    "art_wk_str": "art_wk_str.csv",
+    "article_grid": "article_grid.csv",
+    "article_req": "article_req.csv",
+    "barcode_alloc_raw": "barcode_alloc_raw.csv",
+    "barcode_big_size": "barcode_big_size.csv",
+    "barcode_last_wk_sl": "barcode_last_wk_sl.csv",
+    "barcode_req": "barcode_req.csv",
+    "barcode_sku_hold": "barcode_sku_hold.csv",
+    "barcode_stock_raw": "barcode_stock_raw.csv",
+    "block_filter": "store_item_block_filter.csv",
+    "block_list_raw": "block_list_raw.csv",
+    "cat6_filter": "cat6_filter.csv",
+    "cat6_rule_base": "cat6_rule_base.csv",
+    "clr_concept_filter": "clr_concept_filter.csv",
+    "grc": "grc_data.csv",
+    "grc2_raw": "grc_data.csv",
+    "item_master": "item_master.csv",
+    "lifecycle": "lifecycle.csv",
+    "mc2_last4wk_item_mv": "mc2_last4wk_item_mv.csv",
+    "mc2_last4wk_sales_raw": "mc2_last4wk_sales_raw.csv",
+    "mc2_mc_str": "mc2_mc_str.csv",
+    "mc2_proj_raw": "mc2_proj_raw.csv",
+    "mc2_sale_raw": "mc2_sale_raw.csv",
+    "mc2_st_stk_raw": "mc2_st_stk_raw.csv",
+    "mc2_store_mstr_raw": "mc2_store_mstr_raw.csv",
+    "mc2_tgt_raw": "mc2_tgt_raw.csv",
+    "mc_achv_grid": "mc_achv_grid.csv",
+    "mc_alloc_raw": "mc_alloc_raw.csv",
+    "mc_aw_surge": "mc_aw_surge.csv",
+    "mc_last_4wk_sl": "mc_last_4wk_sl.csv",
+    "mc_listing_filter": "mc_listing_filter.csv",
+    "mc_mdq": "mc_mdq.csv",
+    "mc_peak_summer": "mc_peak_summer.csv",
+    "mc_req": "mc_req.csv",
+    "mc_ros": "mc_ros.csv",
+    "mc_sl_tgt": "mc_sl_tgt.csv",
+    "mc_v3_surge": "mc_v3_surge.csv",
+    "mc_wk_str": "mc_wk_str.csv",
+    "mrp2_last4wk_item_mv": "mrp2_last4wk_item_mv.csv",
+    "mrp2_last4wk_sales_raw": "mrp2_last4wk_sales_raw.csv",
+    "mrp2_mc_str": "mrp2_mc_str.csv",
+    "mrp2_proj_raw": "mrp2_proj_raw.csv",
+    "mrp2_sale_raw": "mrp2_sale_raw.csv",
+    "mrp2_st_stk_raw": "mrp2_st_stk_raw.csv",
+    "mrp2_store_mstr_raw": "mrp2_store_mstr_raw.csv",
+    "mrp2_tgt_raw": "mrp2_tgt_raw.csv",
+    "mrp_alloc_raw": "mrp_alloc_raw.csv",
+    "mrp_last_4wk_sl": "mrp_last_4wk_sl.csv",
+    "mrp_req": "mrp_req.csv",
+    "mrp_sl_tgt": "mrp_sl_tgt.csv",
+    "option_alloc_all": "option_alloc_all.csv",
+    "option_alloc_level": "option_alloc_level.csv",
+    "option_grc_raw": "option_grc_raw.csv",
+    "option_item_mv": "option_item_mv.csv",
+    "option_ly_sales": "option_ly_sales.csv",
+    "option_mc_str": "option_mc_str.csv",
+    "option_ppo_raw": "option_ppo_raw.csv",
+    "option_req": "option_req.csv",
+    "size_req": "size_req.csv",
+    "sparky_item_base": "sparky_item_base.csv",
+    "sparky_item_mv": "sparky_item_mv.csv",
+    "sparky_req": "sparky_req.csv",
+    "sparky_sales_raw": "sparky_sales_raw.csv",
+    "sparky_stock": "sparky_stock.csv",
+    "sparky_stock_v2": "sparky_stock_v2.csv",
+    "sparky_ytd": "sparky_ytd.csv",
+    "store_master": "store_master.csv",
+    "sz_alloc_summary": "sz_alloc_summary.csv",
+    "sz_size_grid": "sz_size_grid.csv",
+    "sz_store_base": "sz_store_base.csv",
+    "table_req": "table_req.csv",
+    "wh_item_mv": "wh_item_mv.csv",
+    "wh_stk_report_raw": "wh_stk_report_raw.csv",
+    "wk_sl_icode_item_mv": "wk_sl_icode_item_mv.csv",
+    "wk_sl_icode_sales_raw": "wk_sl_icode_sales_raw.csv"
+  },
+  "eligible_qty": {
+    "default_req": "OPTION_REQ",
+    "enabled": true,
+    "extra_rules": [
+      {
+        "add_reqs": [
+          "MRP_REQ",
+          "ARTICLE_REQ"
+        ],
+        "label": "MC - MRP life cycle",
+        "when": {
+          "col": "LIFE_CYCLE",
+          "op": "eq",
+          "value": "MC - MRP"
+        }
+      }
+    ],
+    "fixed_reqs": [
+      "BAR_REQ",
+      "MC_REQ"
+    ],
+    "label": "Compute ELIGIBLE_QTY",
+    "out_col": "ELIGIBLE_QTY",
+    "priority_rules": [
+      {
+        "label": "Size-driven departments",
+        "req_col": "SZ_REQ",
+        "when": {
+          "col": "DEPARTMENT",
+          "op": "in",
+          "values": [
+            "LW_L_JEANS",
+            "LW_L_TROUSER",
+            "ML_JEANS",
+            "ML_CASUAL TROUSER",
+            "ML_JOGGERS",
+            "ML_FORMAL TROUSER",
+            "MU_CASUAL SHIRT F/S",
+            "MU_CASUAL SHIRT H/S",
+            "MU_SEMI CASUAL SHIRT F/S",
+            "ME_KURTA",
+            "MU_FORMAL SHIRT F/S",
+            "MU_KNITTED SHIRT H/S",
+            "MU_CORD SETS"
+          ]
+        }
+      },
+      {
+        "label": "Sparky category",
+        "req_col": "SPARKY_REQ",
+        "when": {
+          "col": "CAT2",
+          "op": "eq",
+          "value": "SPARKY"
+        }
+      },
+      {
+        "label": "Table-level (TABLE display type only)",
+        "req_col": "TABLE_REQ",
+        "when": {
+          "col": "DISPLAY_TYPE",
+          "op": "eq",
+          "value": "TABLE"
+        }
+      },
+      {
+        "label": "Article-level",
+        "req_col": "ARTICLE_REQ",
+        "when": {
+          "col": "ARTICLE_NAME",
+          "op": "nonblank"
+        }
+      }
+    ],
+    "source_col": "OPTION_LEVEL",
+    "token_priority": [
+      {
+        "req_col": "OPTION_REQ",
+        "token": "DESC3"
+      },
+      {
+        "req_col": "MRP_REQ",
+        "token": "MRP"
+      },
+      {
+        "req_col": "MC_REQ",
+        "token": "MC"
+      }
+    ]
+  },
+  "enrichments": {
+    "allocation_option": {
+      "aliases": {
+        "MC": "DEPARTMENT"
+      },
+      "enabled": true,
+      "label": "Compute ALLOCATION_OPTION",
+      "out_col": "ALLOCATION_OPTION",
+      "separator": " | ",
+      "source_col": "OPTION_LEVEL"
+    },
+    "article_grid": {
+      "add_cols": [
+        "MIN_VALUE",
+        "MAX_VALUE"
+      ],
+      "enabled": true,
+      "label": "Article grid enrichment",
+      "match": [
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "ARTICLE_NAME",
+          "ref_col": "ARTICLE_NAME"
+        },
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        },
+        {
+          "grid_col": "STORE_GRADE",
+          "ref_col": "GRADE"
+        }
+      ]
+    },
+    "lifecycle": {
+      "add_cols": [
+        "PERIOD",
+        "OPTION_LEVEL",
+        "LIFE_CYCLE"
+      ],
+      "defaults": {
+        "LIFE_CYCLE": "MC - MRP",
+        "OPTION_LEVEL": "DISPLAY_TYPE,MC,MRP",
+        "PERIOD": "LEVEL_11"
+      },
+      "enabled": true,
+      "label": "Lifecycle enrichment",
+      "match": [
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        }
+      ]
+    }
+  },
+  "filters": {
+    "block": {
+      "enabled": true,
+      "label": "Store-item block filter"
+    },
+    "cat6": {
+      "default_value": "N",
+      "enabled": true,
+      "label": "CAT6 filter",
+      "match": [
+        {
+          "grid_col": "CAT6",
+          "ref_col": "CAT6"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        }
+      ],
+      "out_col": "CAT6_LIST",
+      "pass_values": [
+        "Y"
+      ],
+      "value_col": "CAT6_LIST"
+    },
+    "clr_concept": {
+      "default_value": "NO",
+      "enabled": false,
+      "label": "CLR concept filter",
+      "match": [
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        },
+        {
+          "grid_col": "ARTICLE_NAME",
+          "ref_col": "ARTICLE_NAME"
+        },
+        {
+          "grid_col": "MRP",
+          "ref_col": "MRP"
+        },
+        {
+          "grid_col": "CONCEPT_NEW",
+          "ref_col": "CONCEPT_NEW"
+        }
+      ],
+      "out_col": "CLR_LIST_TAG",
+      "pass_values": [
+        "YES"
+      ],
+      "value_col": "LIST_TAG"
+    },
+    "mc_listing": {
+      "default_value": "N",
+      "enabled": true,
+      "label": "MC listing filter",
+      "match": [
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        }
+      ],
+      "out_col": "MC_LISTING",
+      "pass_values": [
+        "Y"
+      ],
+      "value_col": "MC_LISTING"
+    }
+  },
+  "grc_rules": {
+    "enabled": true,
+    "label": "V_GRC bypass (reads MISRETAIL.\"CUBE$PURCHASE\" directly, no Oracle view)"
+  },
+  "mc2_rules": {
+    "bucket_days": 30,
+    "enabled": true,
+    "label": "MC chain-2 rules (V_PROJ_MC/V_PBS_MC/V_ST_STK_MC/ST_MC_MSTR/V_MC_ALLOCATION/V_SL_TGT_MC/V_LAST_4WK_SL_ST_MC)"
+  },
+  "mc_rules": {
+    "achv_cap_a_grade": 1.25,
+    "achv_cap_other": 1.5,
+    "achv_floor_default": 1,
+    "achv_floor_pbs_fill": 1,
+    "achv_no_grid_default": 1,
+    "bucket_days": 30,
+    "default_aw_surge": 1,
+    "default_v3_surge": 1,
+    "enabled": true,
+    "label": "MC_REQ rules (Python recompute of V_MC_REQ_APPS)",
+    "mdq_cap_multiplier": 2,
+    "mdq_cap_multiplier_other": 1.5,
+    "new_store_days": 60,
+    "nso_months": 2,
+    "pbs_fill_threshold": 0.8,
+    "ros_mult_low_states": 2,
+    "ros_mult_other": 4,
+    "view_version": "v2"
+  },
+  "mrp2_rules": {
+    "bucket_days": 30,
+    "enabled": true,
+    "label": "MRP chain-2 rules (V_PROJ_MRP/V_PBS_MRP/V_ST_STK_MRP/ST_MRP_MSTR/V_MRP_ALLOCATION/V_SL_TGT_MRP/V_LAST_4WK_SL_ST_MRP)"
+  },
+  "mrp_rules": {
+    "achv_cap_a_grade": 1.25,
+    "achv_cap_other": 1.5,
+    "achv_cap_v2": 2,
+    "achv_floor_default": 1,
+    "achv_floor_pbs_fill": 1,
+    "achv_floor_v2": 1,
+    "bucket_days": 30,
+    "enabled": true,
+    "label": "MRP_REQ rules (Python recompute of V_MRP_REQ_APPS_2)",
+    "new_store_scale_days": 60,
+    "nso_months": 2,
+    "pbs_fill_threshold": 0.8,
+    "sales_lookback_cap_days": 7,
+    "steady_state_scale_days": 90,
+    "view_version": "v2"
+  },
+  "option_rules": {
+    "bucket_days": 30,
+    "enabled": true,
+    "label": "OPTION_REQ rules (Python recompute of V_OPTION_REQ_APPS)"
+  },
+  "queries": {
+    "a2_last4wk_item_mv": "SELECT ICODE, DEPARTMENT, ARTICLE_NAME, INVITEM_UDFSTRING06 FROM ssrk.ITEM_MV",
+    "a2_last4wk_sales_raw": "SELECT BARCODE, SITECODE, BILLDATE, CUSTOM_SL_Q FROM MISRETAIL.T_CUSTOM_COGS WHERE BILLDATE >= TRUNC(SYSDATE) - 30",
+    "a2_mc_str": "SELECT DISTINCT COALESCE(B.STORE_NAME, C.STORE_NAME) AS STORE_NAME, COALESCE(B.DEPT, C.DEPT) AS DEPT, COALESCE(B.TABLE_TYPE, C.TABLE_TYPE) AS TABLE_TYPE, NVL(C.NEW_BGT_STR, B.NEW_BGT_STR) AS NEW_BGT_STR FROM MISRETAIL.T_AUTO_MC_STR_DEPT B FULL OUTER JOIN MISRETAIL.T_AUTO_MC_STR_DEPT_GM C ON B.STORE_NAME = C.STORE_NAME AND B.DEPT = C.DEPT AND B.TABLE_TYPE = C.TABLE_TYPE",
+    "a2_proj_raw": "SELECT ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, ARTICLE_NAME, A.STORE,        SUM(MONTH_1) PROJ_1, SUM(MONTH_1A) PROJ_2, SUM(MONTH_2) PROJ_3,        SUM(MONTH_2A) PROJ_4, SUM(MONTH_3) PROJ_5, SUM(MONTH_3A) PROJ_6 FROM MISRETAIL.T_ALLOCATION_LY_SL_Q_NEW A LEFT JOIN (SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, ARTICLE_NAME FROM ssrk.ITEM_MV) B ON A.BARCODE=B.ICODE GROUP BY ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, ARTICLE_NAME, A.STORE",
+    "a2_sale_raw": "SELECT D.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06 AS DISPLAY_TYPE, B.ARTICLE_NAME,        SUM(A.CUSTOM_SL_Q) AS SL_Q, SUM(A.CUSTOM_SL_V) AS SL_V FROM MISRETAIL.T_CUSTOM_COGS A LEFT JOIN SSRK.ITEM_MV B ON A.BARCODE=B.ICODE LEFT JOIN MISRETAIL.T_STORE_OPENING_DATE D ON A.SITECODE=D.SITE_CODE WHERE A.BILLDATE >= TRUNC(SYSDATE,'MM') AND A.BILLDATE <= TRUNC(SYSDATE)-1 GROUP BY D.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06, B.ARTICLE_NAME",
+    "a2_st_stk_raw": "SELECT ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT, ARTICLE_NAME, STORE_NAME,        SUM(LM_SL_Q) LM_SL_Q, SUM(MTD_SL_Q) MTD_SL_Q, SUM(ADJ_STK_Q) STK_Q, SUM(IN_TRANSIT_Q) INTR_Q,        SUM(PACK_PEND_Q) PRD_Q, SUM(TO_Q) TO_Q, SUM(STK_Q) ADJ_STK_Q, SUM(ADJ_IN_TRANSIT_Q) ADJ_INTR_Q,        SUM(ADJ_PACK_PEND_Q) ADJ_PRD_Q, SUM(ADJ_TO_Q) ADJ_TO_Q FROM (SELECT A.*, B.INVITEM_UDFSTRING06 DISPLAY_TYPE FROM MISRETAIL.T_ALLOCATION_FOR_ALL_DIVISION A       LEFT JOIN ssrk.ITEM_MV B ON A.BARCODE=B.ICODE) WHERE LOCATION='STORE' GROUP BY ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT, ARTICLE_NAME, STORE_NAME",
+    "a2_store_mstr_raw": "SELECT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, DISPLAYTPE FROM MISRETAIL.MV_STORE_ARTICLE_MASTER WHERE DIVISION NOT IN ('NON-TRADING','FIXED ASSETS','DND') AND DISPLAYTPE IN ('NON_TABLE','TABLE') AND SHRTNAME IN (SELECT STORE_NAME FROM MISRETAIL.T_STORE_OPENING_DATE WHERE STORE_STATUS IN ('ACTIVE','UPCOMING_STORE')) AND DEPARTMENT IN (SELECT DEPARTMENT FROM MISRETAIL.T_STORE_MC_STATUS WHERE MC_STATUS<>'INACTIVE') GROUP BY SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, DISPLAYTPE UNION ALL SELECT 'CKSPL-WH-KHETAWAS' SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, DISPLAYTPE FROM (  SELECT DISTINCT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, DISPLAYTPE   FROM MISRETAIL.MV_STORE_ARTICLE_MASTER   WHERE DIVISION NOT IN ('NON-TRADING','FIXED ASSETS','DND') AND DISPLAYTPE IN ('NON_TABLE','TABLE')   AND DEPARTMENT IN (SELECT DEPARTMENT FROM MISRETAIL.T_STORE_MC_STATUS WHERE MC_STATUS<>'INACTIVE')   AND SHRTNAME = 'ALC')",
+    "a2_tgt_raw": "SELECT STORE_NAME, DEPARTMENT, DISPLAY_TYPE, ARTICLE_NAME, SUM(TGT_Q) AS TGT_Q, SUM(TGT_V) AS TGT_V FROM REPORT.T_ALLOCATION_TGT_DATA WHERE TARGET_DT >= TRUNC(SYSDATE,'MM') AND TARGET_DT <= TRUNC(SYSDATE)-1 GROUP BY STORE_NAME, DISPLAY_TYPE, DEPARTMENT, ARTICLE_NAME",
+    "alloc_base_raw": "SELECT STORE_NAME, BARCODE, STK_Q, ADJ_STK_Q, ADJ_IN_TRANSIT_Q, ADJ_PACK_PEND_Q, ADJ_TO_Q,        IN_TRANSIT_Q, PACK_PEND_Q, TO_Q, LM_SL_Q, LM_SL_V, MTD_SL_Q, MTD_SL_V FROM MISRETAIL.T_ALLOCATION_FOR_ALL_DIVISION WHERE LOCATION='STORE'",
+    "alloc_item_mv": "SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, INVITEM_UDFSTRING06, DEPARTMENT, ARTICLE_NAME, MRP,        INVITEM_UDFSTRING03, INVITEM_UDFNUM01, CAT1, CAT2, CAT3, CAT4, CAT5, CAT6,        DESC1, DESC2, DESC3, DESC4, DESC5, DESC6, LAST_IN_RATE FROM ssrk.ITEM_MV",
+    "alloc_level_item_raw": "SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, MRP,        INVITEM_UDFSTRING06, INVITEM_UDFSTRING03, INVITEM_UDFNUM01,        CAT2, CAT4, CAT6, DESC1, DESC2, DESC3 FROM ssrk.ITEM_MV WHERE DIVISION IN ('LADIES','MENS','KIDS')",
+    "alloc_level_tgt_raw": "SELECT DEPARTMENT, DISPLAY_TYPE, OPTION_LEVEL FROM REPORT.T_ALLOCATION_LEVEL WHERE START_DATE <= TRUNC(SYSDATE) AND END_DATE >= TRUNC(SYSDATE)",
+    "alloc_td_sto_raw": "SELECT ADMSITE_CODE_DES, BARCODE, PENDING_ON_ORIGINAL_QTY FROM MISRETAIL.CUBE$SALORD WHERE CUBE_CODE=25 AND ORDER_TYPE='Transfer Order' AND ADMSITE_CODE_SRC=123 AND TRUNC(SO_DATE)=TRUNC(SYSDATE)",
+    "art_achv_grid": "SELECT ATTRIBUTE1, STORE_TAG, STORE_GRADE, PBS_FILL_RATE_CAP, ACHIV_GRID_MIN, ACHIV_GRID_MAX FROM REPORT.T_ACHIV_GRID",
+    "art_alloc_raw": "SELECT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, DISPLAYTPE, ARTICLE_NAME, MC_LISTING,        PROJ_1, PROJ_2, PROJ_3, PROJ_4, PROJ_5, PROJ_6, MC_STR, PBS,        LM_SL_Q, MTD_SL_Q, ADJ_TTL_STK_Q, TTL_STK_Q,        STK_Q, INTR_Q, PRD_Q, TO_Q, ADJ_STK_Q, ADJ_INTR_Q, ADJ_PRD_Q, ADJ_TO_Q, LY_STK_Q FROM V_ART_ALLOCATION WHERE DIVISION IN ('MENS','LADIES','KIDS')",
+    "art_aw_surge": "SELECT STORE AS STORE_NAME, DEPARTMENT, PROJ_QTY_CONT AS PROJ_SURGE FROM REPORT.T_WINTER_SURGE_SHUBHAM",
+    "art_last_4wk_sl": "SELECT STORE_NAME, DEPARTMENT, ARTICLE_NAME, DISPLAY_TYPE, WK1, WK2, WK3, MAX_SLQ FROM CK_A2166.V_LAST_4WK_SL_ST_ART",
+    "art_peak_summer": "SELECT DEPARTMENT, ATTRIBUTE1 FROM REPORT.t_peak_summer_mc",
+    "art_sl_tgt": "SELECT STORE_NAME, DEPARTMENT, DISPLAY_TYPE, ARTICLE_NAME, TGT_Q, TGT_V, SL_Q, SL_V, ACHV_PER FROM CK_A2166.v_sl_tgt_art",
+    "art_v3_surge": "SELECT DEPARTMENT, DISPLAY_TYPE, STORE_NAME, V3_SURGE FROM REPORT.T_V3_SURGE",
+    "art_wk_str": "SELECT ATTRIBUTE1, ZONE, STORE_GRADE, MIN_WK_STR, MAX_WK_STR FROM REPORT.T_WEEK_STR",
+    "article_grid": "SELECT * FROM t_article_grid_lxmi",
+    "article_req": "SELECT * FROM ck_a2166.v_art_req_apps_2",
+    "barcode_alloc_raw": "SELECT STORE_NAME, BARCODE, STK_Q, INTR_Q, PRD_Q, TO_Q, TD_TO_Q,        TTL_STK_Q, LM_SL_Q, MTD_SL_Q FROM CK_A2166.V_ALLOCATION",
+    "barcode_big_size": "SELECT DEPARTMENT, CAT4, STORE_NAME, BIG_SIZE_LIST FROM REPORT.T_BIG_SIZE_LIST_PBS",
+    "barcode_last_wk_sl": "SELECT STORE_NAME, BARCODE, MAX_SLQ FROM CK_A2166.V_LAST_4WK_SL_ST_ICODE",
+    "barcode_req": "SELECT * FROM ck_a2166.v_barcode_req_apps_grc_v3",
+    "barcode_sku_hold": "SELECT STORE, ICODE, ST_SKU_LIST FROM CK_A2166.V_STORE_ICODE_BLOCK_LIST",
+    "barcode_stock_raw": "WITH T_GRC AS (SELECT D.ICODE, SUM(D.ACQTY) AS GRC_Q FROM invgrcmain G INNER JOIN invgrcdet D ON G.GRCCODE = D.GRCCODE INNER JOIN invsetdet S ON D.INVSETMAIN_CODE = S.SETCODE AND D.ICODE = S.ICODE INNER JOIN purordmain M ON D.ORDCODE = M.ORDCODE WHERE TRUNC(G.GRCDT) = TRUNC(SYSDATE-2,'DD') GROUP BY D.ICODE HAVING SUM(D.ACQTY) > 0) SELECT GR.ICODE, I.ATTRIBUTE1, CASE WHEN I.DIVISION IN ('MENS','LADIES','KIDS') THEN 'APPS' ELSE 'GM' END AS CAT, I.DIVISION, I.SECTION, I.DEPARTMENT, I.DISPLAY_TYPE, I.ARTICLE_NAME, I.MRP, I.CAT2, I.CAT4, I.CAT6, I.CAT3, I.CAT5, I.CAT1, I.DESC1, '-' DESC2, I.DESC3, I.DESC5, I.DESC6, I.SEASON, I.CONCEPT_NEW CONCEPT, I.COLOR, I.DESC4, GR.GRC_Q FROM T_GRC GR INNER JOIN REPORT.V_ITEM_MASTER I ON I.ICODE = GR.ICODE WHERE I.DIVISION IN ('MENS','LADIES','KIDS')",
+    "block_filter": "SELECT * FROM REPORT.t_store_item_block_list",
+    "block_list_raw": "SELECT K.SHRTNAME AS STORE, I.ICODE FROM MISRETAIL.T_DLT_STR S JOIN MISRETAIL.T_DLT_ICODE I ON S.STR_DLT_ID = I.ICODE_DLT_ID JOIN ADMSITE K ON S.STR_CODE = K.CODE JOIN MISRETAIL.T_DLT_BAR B ON S.STR_DLT_ID = B.DLT_ID WHERE S.STR_DLT_ID >= 22",
+    "cat6_filter": "SELECT CAT6, STORE_NAME, CAT6_LIST FROM CK_A2166.v_cat6_list",
+    "cat6_rule_base": "WITH base_cat6 AS (  SELECT DISTINCT CAT6 FROM SSRK.ITEM_MV  WHERE DIVISION IN ('KIDS','LADIES','MENS')    AND SUBSTR(INVITEM_UDFSTRING03, 1, 4) IN ('AW26','SS26')) SELECT b.CAT6, s.SITE_CODE, s.STORE_NAME, s.STATE, s.DISTRICT,        s.STORE_GRADE, s.CLUSTER_TYPE, s.FESTIVAL_GROUPING FROM base_cat6 b CROSS JOIN MISRETAIL.T_STORE_OPENING_DATE s WHERE s.STORE_STATUS IN ('ACTIVE','UPCOMING_STORE')",
+    "clr_concept_filter": "SELECT * FROM REPORT.T_CLR_CONCEPT_AW26_V1",
+    "grc": "SELECT BARCODE, GRC_Q FROM CK_A2166.V_GRC WHERE GRC_DATE >= TRUNC(SYSDATE-1,'DD')",
+    "grc2_raw": "SELECT BARCODE, ENTRY_QTY AS GRC_Q FROM MISRETAIL.\"CUBE$PURCHASE\" WHERE CUBENAME='GRC_ANA' AND SITECODE IN (123,420) AND ENTRY_DATE >= TRUNC(SYSDATE-2,'DD')",
+    "item_master": "SELECT * FROM REPORT.V_ITEM_MASTER",
+    "lifecycle": "SELECT * FROM T_ALLOCATION_LEVEL WHERE START_DATE <= TRUNC(SYSDATE) AND END_DATE >= TRUNC(SYSDATE)",
+    "mc2_last4wk_item_mv": "SELECT ICODE, DEPARTMENT, INVITEM_UDFSTRING06 FROM ssrk.ITEM_MV",
+    "mc2_last4wk_sales_raw": "SELECT BARCODE, SITECODE, BILLDATE, CUSTOM_SL_Q FROM MISRETAIL.T_CUSTOM_COGS WHERE BILLDATE >= TRUNC(SYSDATE) - 30",
+    "mc2_mc_str": "SELECT DISTINCT COALESCE(B.STORE_NAME, C.STORE_NAME) AS STORE_NAME, COALESCE(B.DEPT, C.DEPT) AS DEPT, COALESCE(B.TABLE_TYPE, C.TABLE_TYPE) AS TABLE_TYPE, NVL(C.NEW_BGT_STR, B.NEW_BGT_STR) AS NEW_BGT_STR FROM MISRETAIL.T_AUTO_MC_STR_DEPT B FULL OUTER JOIN MISRETAIL.T_AUTO_MC_STR_DEPT_GM C ON B.STORE_NAME = C.STORE_NAME AND B.DEPT = C.DEPT AND B.TABLE_TYPE = C.TABLE_TYPE",
+    "mc2_proj_raw": "SELECT ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, A.STORE,        SUM(MONTH_1) PROJ_1, SUM(MONTH_1A) PROJ_2, SUM(MONTH_2) PROJ_3,        SUM(MONTH_2A) PROJ_4, SUM(MONTH_3) PROJ_5, SUM(MONTH_3A) PROJ_6 FROM MISRETAIL.T_ALLOCATION_LY_SL_Q_NEW A LEFT JOIN (SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06 FROM ssrk.ITEM_MV) B ON A.BARCODE=B.ICODE GROUP BY ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, A.STORE",
+    "mc2_sale_raw": "SELECT D.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06 AS DISPLAY_TYPE,        SUM(A.CUSTOM_SL_Q) AS SL_Q, SUM(A.CUSTOM_SL_V) AS SL_V FROM MISRETAIL.T_CUSTOM_COGS A LEFT JOIN SSRK.ITEM_MV B ON A.BARCODE=B.ICODE LEFT JOIN MISRETAIL.T_STORE_OPENING_DATE D ON A.SITECODE=D.SITE_CODE WHERE A.BILLDATE >= TRUNC(SYSDATE,'MM') AND A.BILLDATE <= TRUNC(SYSDATE)-1 GROUP BY D.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06",
+    "mc2_st_stk_raw": "SELECT DISPLAY_TYPE, DEPARTMENT, STORE_NAME,        SUM(LM_SL_Q) LM_SL_Q, SUM(MTD_SL_Q) MTD_SL_Q, SUM(ADJ_STK_Q) STK_Q, SUM(IN_TRANSIT_Q) INTR_Q,        SUM(PACK_PEND_Q) PRD_Q, SUM(TO_Q) TO_Q, SUM(STK_Q) ADJ_STK_Q, SUM(ADJ_IN_TRANSIT_Q) ADJ_INTR_Q,        SUM(ADJ_PACK_PEND_Q) ADJ_PRD_Q, SUM(ADJ_TO_Q) ADJ_TO_Q FROM (SELECT A.*, B.INVITEM_UDFSTRING06 DISPLAY_TYPE FROM MISRETAIL.T_ALLOCATION_FOR_ALL_DIVISION A       LEFT JOIN ssrk.ITEM_MV B ON A.BARCODE=B.ICODE) WHERE LOCATION='STORE' GROUP BY DISPLAY_TYPE, DEPARTMENT, STORE_NAME",
+    "mc2_store_mstr_raw": "SELECT DISTINCT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT,        CASE WHEN DISPLAYTPE='TABLE' THEN 'TABLE' ELSE 'NON_TABLE' END AS DISPLAYTPE FROM MISRETAIL.MV_STORE_ARTICLE_MASTER WHERE DIVISION NOT IN ('NON-TRADING','FIXED ASSETS','DND') AND (SHRTNAME IN (SELECT DISTINCT STORE_NAME FROM MISRETAIL.T_STORE_OPENING_DATE WHERE STORE_STATUS IN ('ACTIVE','UPCOMING_STORE')) OR SHRTNAME = 'CKSPL-WH-KHETAWAS') AND DEPARTMENT IN (SELECT DISTINCT DEPARTMENT FROM MISRETAIL.T_STORE_MC_STATUS WHERE MC_STATUS<>'INACTIVE') UNION ALL SELECT 'CKSPL-WH-KHETAWAS' SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT,        CASE WHEN DISPLAYTPE='TABLE' THEN 'TABLE' ELSE 'NON_TABLE' END AS DISPLAYTPE FROM (  SELECT DISTINCT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, DISPLAYTPE   FROM MISRETAIL.MV_STORE_ARTICLE_MASTER   WHERE DIVISION NOT IN ('NON-TRADING','FIXED ASSETS','DND')   AND DEPARTMENT IN (SELECT DEPARTMENT FROM MISRETAIL.T_STORE_MC_STATUS WHERE MC_STATUS<>'INACTIVE')   AND SHRTNAME = 'ALC')",
+    "mc2_tgt_raw": "SELECT STORE_NAME, DEPARTMENT, DISPLAY_TYPE, SUM(TGT_Q) AS TGT_Q, SUM(TGT_V) AS TGT_V FROM REPORT.T_ALLOCATION_TGT_DATA WHERE TARGET_DT >= TRUNC(SYSDATE,'MM') AND TARGET_DT <= TRUNC(SYSDATE)-1 GROUP BY STORE_NAME, DISPLAY_TYPE, DEPARTMENT",
+    "mc_achv_grid": "SELECT ATTRIBUTE1, STORE_TAG, STORE_GRADE, PBS_FILL_RATE_CAP, ACHIV_GRID_MIN, ACHIV_GRID_MAX FROM REPORT.T_ACHIV_GRID",
+    "mc_alloc_raw": "SELECT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, DISPLAYTPE, MC_LISTING,        PROJ_1, PROJ_2, PROJ_3, PROJ_4, PROJ_5, PROJ_6, MC_STR, PBS,        LM_SL_Q, MTD_SL_Q, ADJ_TTL_STK_Q, TTL_STK_Q,        STK_Q, INTR_Q, PRD_Q, TO_Q, ADJ_STK_Q, ADJ_INTR_Q, ADJ_PRD_Q, ADJ_TO_Q, LY_STK_Q FROM V_MC_ALLOCATION WHERE DIVISION IN ('MENS','LADIES','KIDS')",
+    "mc_aw_surge": "SELECT STORE AS STORE_NAME, DEPARTMENT, PROJ_QTY_CONT AS PROJ_SURGE FROM REPORT.T_WINTER_SURGE_SHUBHAM",
+    "mc_last_4wk_sl": "SELECT STORE_NAME, DEPARTMENT, DISPLAY_TYPE, WK1, WK2, WK3 FROM CK_A2166.V_LAST_4WK_SL_ST_MC",
+    "mc_listing_filter": "SELECT STORE_NAME, DEPARTMENT, MC_LISTING FROM MISRETAIL.t_store_mc_listing",
+    "mc_mdq": "WITH ITEM_BASE AS (   SELECT DISTINCT ATTRIBUTE1, DIVISION, DEPARTMENT,          CASE WHEN INVITEM_UDFSTRING06 = 'TABLE' THEN 'TABLE' ELSE 'NON_TABLE' END AS DISPLAY_TYPE   FROM ssrk.ITEM_MV WHERE DIVISION IN ('KIDS','LADIES','MENS') ) ,STORE_BASE AS (   SELECT SITE_CODE, STORE_NAME, STORE_STATUS FROM MISRETAIL.T_STORE_OPENING_DATE   WHERE STORE_STATUS IN ('ACTIVE','UPCOMING_STORE') ) SELECT S.STORE_NAME, I.DIVISION, I.DEPARTMENT, I.DISPLAY_TYPE, NVL(F.MDQ,0) AS MDQ FROM STORE_BASE S JOIN ITEM_BASE I ON 1=1 LEFT JOIN MISRETAIL.T_ALLOCATION_FIXTURE_BASE_1 F   ON S.STORE_NAME=F.STORE AND I.DIVISION=F.DIVISION AND I.DEPARTMENT=F.DEPARTMENT   AND I.ATTRIBUTE1=F.ATTRIBUTE1 AND I.DISPLAY_TYPE=F.DISPLAY_TYPE",
+    "mc_peak_summer": "SELECT DEPARTMENT, ATTRIBUTE1 FROM REPORT.t_peak_summer_mc",
+    "mc_req": "SELECT * FROM ck_a2166.v_mc_req_apps",
+    "mc_ros": "SELECT STORE_NAME, DEPARTMENT, DISPLAY_TYPE, WK1, WK2, WK3, WK4 FROM CK_A2166.V_LAST_4WK_SL_ST_MC_NEW",
+    "mc_sl_tgt": "SELECT STORE_NAME, DEPARTMENT, DISPLAY_TYPE, TGT_Q, TGT_V, SL_Q, SL_V, ACHV_PER FROM CK_A2166.v_sl_tgt_mc",
+    "mc_v3_surge": "SELECT DEPARTMENT, DISPLAY_TYPE, STORE_NAME, V3_SURGE FROM REPORT.T_V3_SURGE",
+    "mc_wk_str": "SELECT ATTRIBUTE1, ZONE, STORE_GRADE, MIN_WK_STR, MAX_WK_STR FROM REPORT.T_WEEK_STR",
+    "mrp2_last4wk_item_mv": "SELECT ICODE, DEPARTMENT, ARTICLE_NAME, MRP, INVITEM_UDFSTRING06 FROM ssrk.ITEM_MV",
+    "mrp2_last4wk_sales_raw": "SELECT BARCODE, SITECODE, BILLDATE, CUSTOM_SL_Q FROM MISRETAIL.T_CUSTOM_COGS WHERE BILLDATE >= TRUNC(SYSDATE) - 30",
+    "mrp2_mc_str": "SELECT DISTINCT STORE_NAME, DEPT, TABLE_TYPE, NEW_BGT_STR FROM MISRETAIL.T_AUTO_MC_STR_DEPT",
+    "mrp2_proj_raw": "SELECT ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, ARTICLE_NAME, MRP, A.STORE,        SUM(MONTH_1) PROJ_1, SUM(MONTH_1A) PROJ_2, SUM(MONTH_2) PROJ_3,        SUM(MONTH_2A) PROJ_4, SUM(MONTH_3) PROJ_5, SUM(MONTH_3A) PROJ_6 FROM MISRETAIL.T_ALLOCATION_LY_SL_Q_NEW A LEFT JOIN (SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, ARTICLE_NAME, MRP FROM ssrk.ITEM_MV) B ON A.BARCODE=B.ICODE GROUP BY ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, INVITEM_UDFSTRING06, ARTICLE_NAME, MRP, A.STORE",
+    "mrp2_sale_raw": "SELECT D.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06 AS DISPLAY_TYPE, B.ARTICLE_NAME,        TO_NUMBER(TRIM(B.MRP)) AS MRP, SUM(A.CUSTOM_SL_Q) AS SL_Q, SUM(A.CUSTOM_SL_V) AS SL_V FROM MISRETAIL.T_CUSTOM_COGS A LEFT JOIN SSRK.ITEM_MV B ON A.BARCODE=B.ICODE LEFT JOIN MISRETAIL.T_STORE_OPENING_DATE D ON A.SITECODE=D.SITE_CODE WHERE A.BILLDATE >= TRUNC(SYSDATE,'MM') AND A.BILLDATE <= TRUNC(SYSDATE)-1 AND REGEXP_LIKE(TRIM(B.MRP), '^[0-9]+(\\.[0-9]+)?$') GROUP BY D.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06, B.ARTICLE_NAME, TO_NUMBER(TRIM(B.MRP))",
+    "mrp2_st_stk_raw": "SELECT ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT, ARTICLE_NAME, MRP, STORE_NAME,        SUM(LM_SL_Q) LM_SL_Q, SUM(MTD_SL_Q) MTD_SL_Q, SUM(ADJ_STK_Q) STK_Q, SUM(IN_TRANSIT_Q) INTR_Q,        SUM(PACK_PEND_Q) PRD_Q, SUM(TO_Q) TO_Q, SUM(STK_Q) ADJ_STK_Q, SUM(ADJ_IN_TRANSIT_Q) ADJ_INTR_Q,        SUM(ADJ_PACK_PEND_Q) ADJ_PRD_Q, SUM(ADJ_TO_Q) ADJ_TO_Q FROM (SELECT A.*, B.INVITEM_UDFSTRING06 DISPLAY_TYPE FROM MISRETAIL.T_ALLOCATION_FOR_ALL_DIVISION A       LEFT JOIN ssrk.ITEM_MV B ON A.BARCODE=B.ICODE) GROUP BY ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT, ARTICLE_NAME, MRP, STORE_NAME",
+    "mrp2_store_mstr_raw": "SELECT SHRTNAME, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, DISPLAYTPE, RSP AS MRP, ATTRIBUTE1 FROM MISRETAIL.mv_store_article_master WHERE DIVISION NOT IN ('NON-TRADING','FIXED ASSETS','DND') AND DISPLAYTPE IN ('NON_TABLE','TABLE') AND SHRTNAME IN (SELECT STORE_NAME FROM MISRETAIL.T_STORE_OPENING_DATE WHERE STORE_STATUS IN ('ACTIVE','UPCOMING_STORE')) AND DEPARTMENT IN (SELECT DEPARTMENT FROM MISRETAIL.T_STORE_MC_STATUS WHERE MC_STATUS<>'INACTIVE') UNION ALL SELECT 'CKSPL-WH-KHETAWAS' AS SHRTNAME, ATTRIBUTE1 AS DIVISION, DIVISION AS SECTION, SECTION AS DEPARTMENT,        DEPARTMENT AS ARTICLE_NAME, ARTICLE_NAME AS DISPLAYTPE, RSP AS MRP, DISPLAYTPE AS ATTRIBUTE1 FROM (  SELECT DISTINCT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, RSP, DISPLAYTPE   FROM MISRETAIL.MV_STORE_ARTICLE_MASTER   WHERE DIVISION NOT IN ('NON-TRADING','FIXED ASSETS','DND') AND DISPLAYTPE IN ('NON_TABLE','TABLE')   AND DEPARTMENT IN (SELECT DEPARTMENT FROM MISRETAIL.T_STORE_MC_STATUS WHERE MC_STATUS<>'INACTIVE')   AND SHRTNAME = 'ALC')",
+    "mrp2_tgt_raw": "SELECT STORE_NAME, DEPARTMENT, DISPLAY_TYPE, ARTICLE_NAME, TO_NUMBER(TRIM(MRP)) AS MRP,        SUM(TGT_Q) AS TGT_Q, SUM(TGT_V) AS TGT_V FROM REPORT.T_ALLOCATION_TGT_DATA WHERE TARGET_DT >= TRUNC(SYSDATE,'MM') AND TARGET_DT <= TRUNC(SYSDATE)-1 AND REGEXP_LIKE(TRIM(MRP), '^[0-9]+(\\.[0-9]+)?$') GROUP BY STORE_NAME, DISPLAY_TYPE, DEPARTMENT, ARTICLE_NAME, TO_NUMBER(TRIM(MRP))",
+    "mrp_alloc_raw": "SELECT SHRTNAME, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, DISPLAYTPE, ARTICLE_NAME, MRP, MC_LISTING,        PROJ_1, PROJ_2, PROJ_3, PROJ_4, PROJ_5, PROJ_6, MC_STR, PBS,        LM_SL_Q, MTD_SL_Q, ADJ_TTL_STK_Q, TTL_STK_Q,        STK_Q, INTR_Q, PRD_Q, TO_Q, ADJ_STK_Q, ADJ_INTR_Q, ADJ_PRD_Q, ADJ_TO_Q, LY_STK_Q FROM V_MRP_ALLOCATION WHERE DIVISION IN ('MENS','LADIES','KIDS')",
+    "mrp_last_4wk_sl": "SELECT STORE_NAME, DEPARTMENT, ARTICLE_NAME, MRP, DISPLAY_TYPE, WK1, WK2, WK3, WK4, MAX_SLQ FROM CK_A2166.V_LAST_4WK_SL_ST_MRP",
+    "mrp_req": "SELECT * FROM ck_a2166.v_mrp_req_apps_2",
+    "mrp_sl_tgt": "SELECT STORE_NAME, DEPARTMENT, ARTICLE_NAME, DISPLAY_TYPE, MRP, TGT_Q, TGT_V, SL_Q, SL_V FROM CK_A2166.V_SL_TGT_MRP",
+    "option_alloc_all": "SELECT BARCODE, STORE_NAME, DIVISION, SECTION, DEPARTMENT, MRP,        LM_SL_Q, MTD_SL_Q, ADJ_STK_Q, PACK_PEND_Q, TO_Q,        STK_Q, ADJ_IN_TRANSIT_Q, ADJ_PACK_PEND_Q, ADJ_TO_Q FROM MISRETAIL.t_allocation_for_all_division",
+    "option_alloc_level": "SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT,        MRP, SEASON, OPTION_LEVEL, ALLOCATION_OPTION FROM CK_A2166.V_ALLOCATION_LEVEL",
+    "option_grc_raw": "SELECT P.BARCODE, P.ENTRY_QTY FROM MISRETAIL.\"CUBE$PURCHASE\" P JOIN MISRETAIL.SITE_MASTER S ON S.SITECODE = P.SITECODE AND S.SITEALIAS IN ('CKSPL-WH-KHETAWAS','CKSPL-WH-FARUKHNAGAR')",
+    "option_item_mv": "SELECT ICODE, ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, MRP, INVITEM_UDFSTRING06 FROM MISRETAIL.ITEM_MV WHERE DIVISION IN ('MENS','LADIES','KIDS')",
+    "option_ly_sales": "SELECT BARCODE, STORE, MONTH_1, MONTH_1A, MONTH_2, MONTH_2A, MONTH_3, MONTH_3A FROM MISRETAIL.T_ALLOCATION_LY_SL_Q_NEW",
+    "option_mc_str": "SELECT STORE_NAME, DIVISION, DEPT, TABLE_TYPE, NEW_BGT_STR FROM MISRETAIL.T_AUTO_MC_STR_DEPT",
+    "option_ppo_raw": "SELECT BARCODE, PENDING_ON_AMENDED_QTY FROM MISRETAIL.CUBE$ORDSTAT WHERE CUBENAME = 'PO_ANA' AND PENDING_ON_AMENDED_QTY > 0",
+    "option_req": "SELECT * FROM ck_a2166.v_option_req_apps",
+    "size_req": "SELECT * FROM ck_a2166.v_sz_req_apps",
+    "sparky_item_base": "SELECT DISTINCT INVITEM_UDFSTRING06, DEPARTMENT, ARTICLE_NAME, CAT4 FROM SSRK.ITEM_MV WHERE CAT2 = 'SPARKY' AND SUBSTR(INVITEM_UDFSTRING03,1,4) IN ('SS26','AW26')",
+    "sparky_item_mv": "SELECT ICODE, DIVISION, CAT2, DEPARTMENT, ARTICLE_NAME, CAT4 FROM SSRK.ITEM_MV WHERE DIVISION = 'MENS' AND CAT2 = 'SPARKY'",
+    "sparky_req": "SELECT * FROM ck_a2166.v_sparky_pbs_req_new",
+    "sparky_sales_raw": "SELECT SL.BARCODE, SL.SITECODE, SL.BILLDATE, SL.CUSTOM_SL_Q FROM MISRETAIL.T_CUSTOM_COGS SL WHERE SL.BILLDATE >= TRUNC(SYSDATE) - 90",
+    "sparky_stock": "SELECT STORE_NAME, ATTRIBUTE1, DIVISION, SECTION, DISPLAY_TYPE, DEPARTMENT,        ARTICLE_NAME, CAT4, CAT2, LM_SL_Q, MTD_SL_Q, TTL_STK_Q, TO_Q FROM CK_A2166.V_ALLOCATION WHERE DIVISION = 'MENS' AND CAT2 = 'SPARKY'",
+    "sparky_stock_v2": "SELECT A.STORE_NAME, A.DEPARTMENT, B.INVITEM_UDFSTRING06, A.ARTICLE_NAME, A.CAT4, SUM(A.STK_Q) + SUM(A.ADJ_IN_TRANSIT_Q) + SUM(A.ADJ_PACK_PEND_Q) + SUM(A.ADJ_TO_Q) ADJ_TTL_Q, SUM(A.ADJ_STK_Q) + SUM(A.IN_TRANSIT_Q) + SUM(A.PACK_PEND_Q) + SUM(A.TO_Q) TTL_Q, SUM(A.MTD_SL_Q) MTD_SL_Q, SUM(A.LM_SL_Q) LM_SL_Q FROM MISRETAIL.T_ALLOCATION_FOR_ALL_DIVISION A LEFT JOIN SSRK.ITEM_MV B ON A.BARCODE = B.ICODE WHERE A.CAT2 = 'SPARKY' GROUP BY A.STORE_NAME, A.DEPARTMENT, B.INVITEM_UDFSTRING06, A.ARTICLE_NAME, A.CAT4",
+    "sparky_ytd": "SELECT C.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06, B.ARTICLE_NAME, B.CAT4, SUM(CASE WHEN B.CAT2 = 'SPARKY' THEN A.CUSTOM_SL_Q ELSE 0 END) SPARKY_YTD_SL_Q, SUM(A.CUSTOM_SL_Q) TOTAL_YTD_SL_Q FROM MISRETAIL.T_CUSTOM_COGS A LEFT JOIN SSRK.ITEM_MV B ON A.BARCODE = B.ICODE LEFT JOIN MISRETAIL.T_STORE_OPENING_DATE C ON A.SITECODE = C.SITE_CODE WHERE A.BILLDATE >= DATE '2026-02-01' AND SUBSTR(B.INVITEM_UDFSTRING03,1,4) IN ('AW26','SS26') AND B.CAT2 IS NOT NULL AND B.ATTRIBUTE1 IN ('REGULAR') AND B.DIVISION IN ('MENS','LADIES') GROUP BY C.STORE_NAME, B.DEPARTMENT, B.INVITEM_UDFSTRING06, B.ARTICLE_NAME, B.CAT4",
+    "store_master": "SELECT SITE_CODE, STORE_NAME, STORE_STATUS, STORE_TYPE,        CLUSTER_TYPE, STATE, CITY_NAME, DISTRICT, STORE_GRADE,        FESTIVAL_GROUPING, REGION_TYPE, REF_STORE, OPENING_DATE, STORE_TAG, PLNG_STORE_TAG FROM MISRETAIL.t_store_opening_date\nWHERE STORE_STATUS IN ( 'ACTIVE', 'UPCOMING_STORE')",
+    "sz_alloc_summary": "SELECT A.STORE_NAME, I.ATTRIBUTE1, I.DIVISION, I.SECTION, I.DEPARTMENT, I.ARTICLE_NAME, I.INVITEM_UDFSTRING06 AS DISPLAY_TYPE, I.CAT4, SUM(A.STK_Q) AS STK_Q, SUM(A.ADJ_STK_Q) AS ADJ_STK_Q, SUM(A.PACK_PEND_Q) AS PACK_PEND_Q, SUM(A.TO_Q) AS TO_Q, SUM(A.IN_TRANSIT_Q) AS IN_TRANSIT_Q, SUM(A.ADJ_STK_Q + A.PACK_PEND_Q + A.TO_Q + A.IN_TRANSIT_Q) AS TOTAL_Q, SUM(A.STK_Q + A.ADJ_PACK_PEND_Q + A.ADJ_TO_Q + A.ADJ_IN_TRANSIT_Q) AS TTL_Q, SUM(A.MTD_SL_Q) AS MTD_SL_Q, SUM(A.LM_SL_Q) AS LM_SL_Q FROM MISRETAIL.T_ALLOCATION_FOR_ALL_DIVISION A JOIN ssrk.ITEM_MV I ON I.ICODE = A.BARCODE GROUP BY A.STORE_NAME, I.ATTRIBUTE1, I.DIVISION, I.SECTION, I.DEPARTMENT, I.ARTICLE_NAME, I.INVITEM_UDFSTRING06, I.CAT4",
+    "sz_size_grid": "SELECT ARTICLE_NAME, INVITEM_UDFSTRING06 AS DISPLAY_TYPE, STORE_NAME, CAT4, DEPARTMENT, SZ_YTD_CONTRI AS MC_CONTRIBUTION FROM CK_A2166.V_SIZE_YTD_SIZE_CONTRI",
+    "sz_store_base": "WITH ITEM_SELECT AS (  SELECT DISTINCT ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, CAT4,          CASE WHEN TRIM(INVITEM_UDFSTRING06) = 'TABLE' THEN 'TABLE' ELSE 'NON_TABLE' END AS DISPLAY_TYPE   FROM ssrk.ITEM_MV   WHERE (SECTION IN ('M_LOWER','M_SHIRTS') OR DEPARTMENT IN ('LW_L_JEANS','LW_L_TROUSER'))   AND (INVITEM_UDFSTRING03 LIKE '%26%' OR INVITEM_UDFSTRING03 LIKE '%25%')   AND CAT4 IN ('24','26','28','30','32','34','36','38','40','42','44','46','XS','S','M','L','XL','XXL','2XL') ) ,STORE_ACTIVE AS (   SELECT STORE_NAME, OPENING_DATE, STATE, STORE_STATUS, DISTRICT, AREA, STORE_GRADE   FROM MISRETAIL.T_STORE_OPENING_DATE WHERE STORE_STATUS IN ('ACTIVE','UPCOMING_STORE') ) ,MC_LIST AS (   SELECT STORE_NAME, DEPARTMENT, MC_LISTING FROM MISRETAIL.T_STORE_MC_LISTING ) SELECT DISTINCT I.ATTRIBUTE1, I.DIVISION, I.SECTION, I.DEPARTMENT, I.ARTICLE_NAME, I.DISPLAY_TYPE, I.CAT4,        S.STORE_NAME, S.OPENING_DATE, S.STATE, S.STORE_STATUS, S.DISTRICT, S.AREA, S.STORE_GRADE, M.MC_LISTING FROM ITEM_SELECT I CROSS JOIN STORE_ACTIVE S LEFT JOIN MC_LIST M ON M.STORE_NAME = S.STORE_NAME AND M.DEPARTMENT = I.DEPARTMENT",
+    "table_req": "-- TODO: no Oracle view yet, CSV-only\nSELECT * FROM ck_a2166.V_TABLE_REQ_APPS",
+    "wh_item_mv": "SELECT ICODE, INVITEM_UDFSTRING06, INVITEM_UDFNUM01, MRP, CAT1, CAT3, CAT4, CAT5, CAT6,        DESC1, DESC2, DESC3, DESC4, DESC5, DESC6, INVITEM_UDFSTRING03 FROM ssrk.ITEM_MV",
+    "wh_stk_report_raw": "SELECT ICODE, STOCKPOINT, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, ATTRIBUTE1, CAT2, SITECODE,        NVL(SUM(CASE WHEN STOCKPOINT IN ('01-REC-KHTWS','01-REC-FRKNGR') THEN STOCK_QTY END),0) AS GRC_Q,        NVL(SUM(CASE WHEN STOCKPOINT='02-MSA-KHTWS' THEN STOCK_QTY END),0) AS MSA_Q,        NVL(SUM(CASE WHEN STOCKPOINT IN ('03-ALLOCATED-KHTWS','03-ALLOCATED-FRKNGR') THEN STOCK_QTY END),0) AS ALLOC_Q,        NVL(SUM(CASE WHEN STOCKPOINT='WMS Stock point' THEN STOCK_QTY END),0) AS WMS_Q,        NVL(SUM(CASE WHEN STOCKPOINT NOT IN ('01-REC-FRKNGR','WMS Stock point','01-REC-KHTWS','02-MSA-KHTWS','03-ALLOCATED-KHTWS','03-ALLOCATED-FRKNGR','PACKAGE') THEN STOCK_QTY END),0) AS REST_DC_Q FROM MISRETAIL.T_STK_REPORT_DC_STOCK WHERE SITECODE IN (123,420) GROUP BY ICODE, STOCKPOINT, DIVISION, SECTION, DEPARTMENT, ARTICLE_NAME, ATTRIBUTE1, CAT2, SITECODE HAVING SUM(CASE WHEN STOCKPOINT <> 'PACKAGE' THEN STOCK_QTY END) > 0",
+    "wk_sl_icode_item_mv": "SELECT ICODE, DIVISION, DEPARTMENT, ARTICLE_NAME, MRP, INVITEM_UDFSTRING06 FROM ssrk.ITEM_MV WHERE DIVISION IN ('MENS','LADIES','KIDS')",
+    "wk_sl_icode_sales_raw": "SELECT BARCODE, SITECODE, BILLDATE, CUSTOM_SL_Q FROM MISRETAIL.T_CUSTOM_COGS WHERE BILLDATE >= TRUNC(SYSDATE) - 30"
+  },
+  "requirements": {
+    "article_req": {
+      "enabled": true,
+      "label": "ARTICLE_REQ  (display type, dept, store, article)",
+      "match": [
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        },
+        {
+          "grid_col": "ARTICLE_NAME",
+          "ref_col": "ARTICLE_NAME"
+        }
+      ],
+      "out_col": "ARTICLE_REQ",
+      "req_col": "REQ"
+    },
+    "barcode_req": {
+      "enabled": true,
+      "label": "BAR_REQ  (barcode + store)",
+      "match": [
+        {
+          "grid_col": "BARCODE",
+          "ref_col": "ICODE"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        }
+      ],
+      "out_col": "BAR_REQ",
+      "req_col": "REQ"
+    },
+    "mc_req": {
+      "enabled": true,
+      "extra_cols": [
+        "FILL_RATE"
+      ],
+      "label": "MC_REQ  (display type, dept, store)",
+      "match": [
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        }
+      ],
+      "out_col": "MC_REQ",
+      "req_col": "REQ"
+    },
+    "mrp_req": {
+      "enabled": true,
+      "label": "MRP_REQ  (display type, dept, store, article, mrp)",
+      "match": [
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        },
+        {
+          "grid_col": "ARTICLE_NAME",
+          "ref_col": "ARTICLE_NAME"
+        },
+        {
+          "grid_col": "MRP",
+          "ref_col": "MRP"
+        }
+      ],
+      "out_col": "MRP_REQ",
+      "req_col": "REQ"
+    },
+    "option_req": {
+      "enabled": false,
+      "label": "OPTION_REQ  (display type, dept, store, mrp, allocation option)",
+      "match": [
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        },
+        {
+          "grid_col": "MRP",
+          "ref_col": "MRP"
+        },
+        {
+          "grid_col": "ALLOCATION_OPTION",
+          "ref_col": "ALLOCATION_OPTION"
+        }
+      ],
+      "out_col": "OPTION_REQ",
+      "req_col": "OPTION_REQ"
+    },
+    "size_req": {
+      "enabled": true,
+      "label": "SZ_REQ  (dept, article, display type, size/cat4, store)",
+      "match": [
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "ARTICLE_NAME",
+          "ref_col": "ARTICLE_NAME"
+        },
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISPLAY_TYPE"
+        },
+        {
+          "grid_col": "CAT4",
+          "ref_col": "CAT4"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        }
+      ],
+      "out_col": "SZ_REQ",
+      "req_col": "SZ_REQ"
+    },
+    "sparky_req": {
+      "enabled": true,
+      "label": "SPARKY_REQ  (store, dept, article, size/cat4)",
+      "match": [
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "ARTICLE_NAME",
+          "ref_col": "ARTICLE_NAME"
+        },
+        {
+          "grid_col": "CAT4",
+          "ref_col": "CAT4"
+        }
+      ],
+      "out_col": "SPARKY_REQ",
+      "req_col": "SPARKY_REQ"
+    },
+    "table_req": {
+      "enabled": true,
+      "label": "TABLE_REQ  (display type, dept, store, table no)",
+      "match": [
+        {
+          "grid_col": "DISPLAY_TYPE",
+          "ref_col": "DISP_TYPE"
+        },
+        {
+          "grid_col": "DEPARTMENT",
+          "ref_col": "DEPARTMENT"
+        },
+        {
+          "grid_col": "STORE_NAME",
+          "ref_col": "STORE_NAME"
+        },
+        {
+          "grid_col": "TABLE_NO",
+          "ref_col": "TABLE_NO"
+        }
+      ],
+      "out_col": "TABLE_REQ",
+      "req_col": "TABLE_NO_REQ"
+    }
+  },
+  "sorting": {
+    "enabled": true,
+    "keys": [
+      {
+        "col": "DEPARTMENT",
+        "order": "asc",
+        "priority": []
+      },
+      {
+        "col": "STORE_NAME",
+        "order": "asc",
+        "priority": []
+      },
+      {
+        "col": "ARTICLE_NAME",
+        "order": "asc",
+        "priority": []
+      }
+    ],
+    "label": "Sort output"
+  },
+  "source_mode": {
+    "a2_last4wk_item_mv": "inherit",
+    "a2_last4wk_sales_raw": "inherit",
+    "a2_mc_str": "inherit",
+    "a2_proj_raw": "inherit",
+    "a2_sale_raw": "inherit",
+    "a2_st_stk_raw": "inherit",
+    "a2_store_mstr_raw": "inherit",
+    "a2_tgt_raw": "inherit",
+    "alloc_base_raw": "inherit",
+    "alloc_item_mv": "inherit",
+    "alloc_level_item_raw": "inherit",
+    "alloc_level_tgt_raw": "inherit",
+    "alloc_td_sto_raw": "inherit",
+    "art_achv_grid": "inherit",
+    "art_alloc_raw": "inherit",
+    "art_aw_surge": "inherit",
+    "art_last_4wk_sl": "inherit",
+    "art_peak_summer": "inherit",
+    "art_sl_tgt": "inherit",
+    "art_v3_surge": "inherit",
+    "art_wk_str": "inherit",
+    "article_grid": "inherit",
+    "article_req": "inherit",
+    "barcode_alloc_raw": "inherit",
+    "barcode_big_size": "inherit",
+    "barcode_last_wk_sl": "inherit",
+    "barcode_req": "inherit",
+    "barcode_sku_hold": "inherit",
+    "barcode_stock_raw": "inherit",
+    "block_filter": "inherit",
+    "block_list_raw": "inherit",
+    "cat6_filter": "inherit",
+    "cat6_rule_base": "inherit",
+    "clr_concept_filter": "inherit",
+    "grc": "inherit",
+    "grc2_raw": "inherit",
+    "item_master": "inherit",
+    "lifecycle": "inherit",
+    "mc2_last4wk_item_mv": "inherit",
+    "mc2_last4wk_sales_raw": "inherit",
+    "mc2_mc_str": "inherit",
+    "mc2_proj_raw": "inherit",
+    "mc2_sale_raw": "inherit",
+    "mc2_st_stk_raw": "inherit",
+    "mc2_store_mstr_raw": "inherit",
+    "mc2_tgt_raw": "inherit",
+    "mc_achv_grid": "inherit",
+    "mc_alloc_raw": "inherit",
+    "mc_aw_surge": "inherit",
+    "mc_last_4wk_sl": "inherit",
+    "mc_listing_filter": "inherit",
+    "mc_mdq": "inherit",
+    "mc_peak_summer": "inherit",
+    "mc_req": "inherit",
+    "mc_ros": "inherit",
+    "mc_sl_tgt": "inherit",
+    "mc_v3_surge": "inherit",
+    "mc_wk_str": "inherit",
+    "mrp2_last4wk_item_mv": "inherit",
+    "mrp2_last4wk_sales_raw": "inherit",
+    "mrp2_mc_str": "inherit",
+    "mrp2_proj_raw": "inherit",
+    "mrp2_sale_raw": "inherit",
+    "mrp2_st_stk_raw": "inherit",
+    "mrp2_store_mstr_raw": "inherit",
+    "mrp2_tgt_raw": "inherit",
+    "mrp_alloc_raw": "inherit",
+    "mrp_last_4wk_sl": "inherit",
+    "mrp_req": "inherit",
+    "mrp_sl_tgt": "inherit",
+    "option_alloc_all": "inherit",
+    "option_alloc_level": "inherit",
+    "option_grc_raw": "inherit",
+    "option_item_mv": "inherit",
+    "option_ly_sales": "inherit",
+    "option_mc_str": "inherit",
+    "option_ppo_raw": "inherit",
+    "option_req": "inherit",
+    "size_req": "inherit",
+    "sparky_item_base": "inherit",
+    "sparky_item_mv": "inherit",
+    "sparky_req": "inherit",
+    "sparky_sales_raw": "inherit",
+    "sparky_stock": "inherit",
+    "sparky_stock_v2": "inherit",
+    "sparky_ytd": "inherit",
+    "store_master": "inherit",
+    "sz_alloc_summary": "inherit",
+    "sz_size_grid": "inherit",
+    "sz_store_base": "inherit",
+    "table_req": "csv",
+    "wh_item_mv": "inherit",
+    "wh_stk_report_raw": "inherit",
+    "wk_sl_icode_item_mv": "inherit",
+    "wk_sl_icode_sales_raw": "inherit"
+  },
+  "sparky_rules": {
+    "art_bucket_days": 30,
+    "art_cap_a_grade": 1.25,
+    "art_cap_other": 1.5,
+    "art_default_v3_surge": 1,
+    "art_floor_default": 1,
+    "art_floor_high_fill": 0.8,
+    "art_pbs_fill_threshold": 0.85,
+    "art_winter_stores": [
+      "ANG",
+      "SPN",
+      "KDC",
+      "BDG"
+    ],
+    "enabled": true,
+    "label": "SPARKY_REQ rules (Python recompute of V_SPARKY_PBS_REQ_NEW)",
+    "lookback_weeks": 4,
+    "pbs_multiplier": 45,
+    "sales_window_days": 30,
+    "self_open_from": "2011-01-01",
+    "self_open_months_ago": 2,
+    "view_version": "v2"
+  },
+  "sz_rules": {
+    "enabled": true,
+    "label": "SZ_REQ rules (Python recompute of V_SZ_REQ_APPS)"
+  },
+  "wh_stock_rules": {
+    "enabled": true,
+    "label": "V_WH_STOCK rules (Python recompute, feeds BARCODE_REQ)"
+  },
+  "wk_sl_icode_rules": {
+    "enabled": true,
+    "label": "V_LAST_4WK_SL_ST_ICODE rules (Python recompute, feeds BARCODE_REQ)"
+  }
+}

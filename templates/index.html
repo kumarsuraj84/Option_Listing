@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Allocation Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='option_listing.css') }}">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ Left navigation drawer ============ -->
+    <aside class="drawer" id="drawer">
+      <div class="drawer-brand">
+        <div class="brand-mark">GRC</div>
+        <div class="brand-text">
+          <div class="brand-title">Allocation</div>
+          <div class="brand-sub">Pipeline studio</div>
+        </div>
+      </div>
+
+      <nav class="drawer-nav">
+        <a class="drawer-item drawer-primary active" data-view="create" href="#">
+          <span class="drawer-icon">▶</span>
+          <span class="drawer-label">Create Allocation</span>
+        </a>
+
+        <a class="drawer-item" data-view="results" href="#">
+          <span class="drawer-icon">🔎</span>
+          <span class="drawer-label">Results &amp; number journey</span>
+        </a>
+
+        <a class="drawer-item" data-view="files" href="#">
+          <span class="drawer-icon">📁</span>
+          <span class="drawer-label">Files &amp; downloads</span>
+        </a>
+
+        <a class="drawer-item" data-view="logs" href="#">
+          <span class="drawer-icon">📜</span>
+          <span class="drawer-label">Run &amp; parameter logs</span>
+        </a>
+
+        <a class="drawer-item" data-view="param-stats" href="#">
+          <span class="drawer-icon">📈</span>
+          <span class="drawer-label">Most changed parameters</span>
+        </a>
+
+        <a class="drawer-item" data-view="docs" href="#">
+          <span class="drawer-icon">📘</span>
+          <span class="drawer-label">Flow documentation</span>
+        </a>
+
+        <a class="drawer-item" data-view="schema-map" href="#">
+          <span class="drawer-icon">🗺️</span>
+          <span class="drawer-label">Schema map</span>
+        </a>
+
+        <a class="drawer-item" data-view="all-knobs" href="#">
+          <span class="drawer-icon">🎛️</span>
+          <span class="drawer-label">All parameters</span>
+        </a>
+
+        <div class="drawer-section-title expanded">
+          <button type="button" class="drawer-expander" data-expand="option-listing">
+            <span class="expand-caret">▸</span> Option Listing
+          </button>
+        </div>
+        <div class="drawer-subitems" data-subitems="option-listing">
+          <a class="drawer-item" data-view="ol-run" href="#">
+            <span class="drawer-icon">▶</span>
+            <span class="drawer-label">Run pipeline</span>
+          </a>
+          <a class="drawer-item" data-view="ol-results" href="#">
+            <span class="drawer-icon">🔎</span>
+            <span class="drawer-label">Results &amp; journey</span>
+          </a>
+          <a class="drawer-item" data-view="ol-params" href="#">
+            <span class="drawer-icon">🎚️</span>
+            <span class="drawer-label">Parameters</span>
+          </a>
+          <a class="drawer-item" data-view="ol-queries" href="#">
+            <span class="drawer-icon">🗄️</span>
+            <span class="drawer-label">Queries</span>
+          </a>
+          <a class="drawer-item" data-view="ol-grid" href="#">
+            <span class="drawer-icon">🎨</span>
+            <span class="drawer-label">Colour grid</span>
+          </a>
+          <a class="drawer-item" data-view="ol-dash" href="#">
+            <span class="drawer-icon">📊</span>
+            <span class="drawer-label">Dashboard</span>
+          </a>
+          <a class="drawer-item" data-view="ol-files" href="#">
+            <span class="drawer-icon">📥</span>
+            <span class="drawer-label">Files &amp; downloads</span>
+          </a>
+          <a class="drawer-item" data-view="ol-docs" href="#">
+            <span class="drawer-icon">📘</span>
+            <span class="drawer-label">How it works</span>
+          </a>
+        </div>
+
+        <div class="drawer-section-title">Modules</div>
+
+        <a class="drawer-item" data-view="module-1" href="#">
+          <span class="drawer-num">1</span>
+          <span class="drawer-label">Fetch raw data</span>
+        </a>
+        <a class="drawer-item" data-view="module-2" href="#">
+          <span class="drawer-num">2</span>
+          <span class="drawer-label">Build grid + enrich</span>
+        </a>
+        <a class="drawer-item" data-view="module-3" href="#">
+          <span class="drawer-num">3</span>
+          <span class="drawer-label">System filters</span>
+        </a>
+        <a class="drawer-item" data-view="module-4" href="#">
+          <span class="drawer-num">4</span>
+          <span class="drawer-label">Manual filters</span>
+        </a>
+        <a class="drawer-item" data-view="module-5" href="#">
+          <span class="drawer-num">5</span>
+          <span class="drawer-label">Join requirements</span>
+        </a>
+        <a class="drawer-item" data-view="module-6" href="#">
+          <span class="drawer-num">6</span>
+          <span class="drawer-label">Eligible qty + export</span>
+        </a>
+        <a class="drawer-item" data-view="module-7" href="#">
+          <span class="drawer-num">7</span>
+          <span class="drawer-label">Sort + export</span>
+        </a>
+
+        <div class="drawer-section-title">Grid root</div>
+        <a class="drawer-item" data-view="grc-rules" href="#">
+          <span class="drawer-icon">▤</span>
+          <span class="drawer-label">V_GRC rules</span>
+        </a>
+
+        <div class="drawer-section-title">
+          <button type="button" class="drawer-expander" data-expand="rules">
+            <span class="expand-caret">▸</span> Rules
+          </button>
+        </div>
+        <div class="drawer-subitems" data-subitems="rules" hidden>
+          <a class="drawer-item" data-view="cat6-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">CAT6 filter rules</span>
+          </a>
+          <a class="drawer-item" data-view="sparky-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">SPARKY_REQ rules</span>
+          </a>
+          <a class="drawer-item" data-view="barcode-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">BARCODE_REQ rules</span>
+          </a>
+          <a class="drawer-item" data-view="mc-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">MC_REQ rules</span>
+          </a>
+          <a class="drawer-item" data-view="option-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">OPTION_REQ rules</span>
+          </a>
+          <a class="drawer-item" data-view="art-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">ARTICLE_REQ rules</span>
+          </a>
+          <a class="drawer-item" data-view="mrp-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">MRP_REQ rules</span>
+          </a>
+          <a class="drawer-item" data-view="sz-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">SZ_REQ rules</span>
+          </a>
+        </div>
+
+        <div class="drawer-section-title">
+          <button type="button" class="drawer-expander" data-expand="base-views">
+            <span class="expand-caret">▸</span> Base views (feed)
+          </button>
+        </div>
+        <div class="drawer-subitems" data-subitems="base-views" hidden>
+          <a class="drawer-item" data-view="alloc-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">V_ALLOCATION rules</span>
+          </a>
+          <a class="drawer-item" data-view="wh-stock-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">V_WH_STOCK rules</span>
+          </a>
+          <a class="drawer-item" data-view="wk-sl-icode-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">V_LAST_4WK_SL_ST_ICODE rules</span>
+          </a>
+          <a class="drawer-item" data-view="block-list-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">V_STORE_ICODE_BLOCK_LIST rules</span>
+          </a>
+          <a class="drawer-item" data-view="alloc-level-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">V_ALLOCATION_LEVEL rules</span>
+          </a>
+          <a class="drawer-item" data-view="art2-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">ART chain-2 rules</span>
+          </a>
+          <a class="drawer-item" data-view="mc2-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">MC chain-2 rules</span>
+          </a>
+          <a class="drawer-item" data-view="mrp2-rules" href="#">
+            <span class="drawer-icon">▤</span>
+            <span class="drawer-label">MRP chain-2 rules</span>
+          </a>
+        </div>
+
+        <div class="drawer-section-title">
+          <button type="button" class="drawer-expander" data-expand="queries">
+            <span class="expand-caret">▸</span> Queries
+          </button>
+        </div>
+        <div class="drawer-subitems" data-subitems="queries" hidden></div>
+      </nav>
+
+      <div class="drawer-footer">
+        <button type="button" id="settings-btn" class="btn btn-outline btn-sm btn-block">
+          <span class="btn-icon">⚙</span> Settings (advanced)
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============ Main workspace ============ -->
+    <main class="workspace">
+
+      <!-- =========== CREATE ALLOCATION view =========== -->
+      <section class="view active" data-view="create">
+        <header class="view-header">
+          <div>
+            <h1>Create allocation</h1>
+            <p class="view-sub">GRC extract → Grid → System filters → Manual filters → Requirements → Eligible qty → Excel → Option listing (YES/NO)</p>
+          </div>
+          <div class="view-actions">
+            <div class="source-toggle" role="group" aria-label="Data source">
+              <label class="chip">
+                <input type="radio" name="source" value="csv" checked>
+                <span>Sample CSVs</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="source" value="db">
+                <span>Oracle DB</span>
+              </label>
+            </div>
+            <label class="reuse-toggle" title="When on, Module 1 skips the Oracle fetch for any dataset whose CSV is already on disk from the last run. The Python compute steps still run, so new rule parameters take effect.">
+              <input type="checkbox" id="reuse-cache">
+              <span>Reuse cached raw data</span>
+            </label>
+            <label class="reuse-toggle" title="When off, Run all skips Module 8 (option listing, about 50 minutes) and Module 9 allocates from the Module 6 grid, with every row in scope.">
+              <input type="checkbox" id="use-option-listing" checked>
+              <span>Include option listing</span>
+            </label>
+            <button type="button" id="run-all-btn" class="btn btn-primary btn-lg">
+              <span class="btn-icon">▶</span> Run all modules
+            </button>
+          </div>
+        </header>
+
+        <!-- Flow overview strip -->
+        <nav class="flow-strip" aria-label="Pipeline overview">
+          <div class="flow-node" data-node="1">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">Fetch raw data</span>
+              <span class="flow-sub" data-sub="1">Not run</span>
+            </div>
+          </div>
+          <div class="flow-connector" data-connector="1-2"></div>
+
+          <div class="flow-node" data-node="2">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">Build grid</span>
+              <span class="flow-sub" data-sub="2">Not run</span>
+            </div>
+          </div>
+          <div class="flow-connector" data-connector="2-3"></div>
+
+          <div class="flow-node" data-node="3">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">System filters</span>
+              <span class="flow-sub" data-sub="3">Not run</span>
+            </div>
+          </div>
+          <div class="flow-connector" data-connector="3-4"></div>
+
+          <div class="flow-node" data-node="4">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">Manual filters</span>
+              <span class="flow-sub" data-sub="4">Not run</span>
+            </div>
+          </div>
+          <div class="flow-connector" data-connector="4-5"></div>
+
+          <div class="flow-node" data-node="5">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">Join requirements</span>
+              <span class="flow-sub" data-sub="5">Not run</span>
+            </div>
+          </div>
+          <div class="flow-connector" data-connector="5-6"></div>
+
+          <div class="flow-node" data-node="6">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">Eligible qty + export</span>
+              <span class="flow-sub" data-sub="6">Not run</span>
+            </div>
+          </div>
+          <div class="flow-connector" data-connector="6-7"></div>
+
+          <div class="flow-node" data-node="8">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">Option listing</span>
+              <span class="flow-sub" data-sub="8">Not run</span>
+            </div>
+          </div>
+          <div class="flow-connector" data-connector="8-9"></div>
+
+          <div class="flow-node" data-node="9">
+            <div class="flow-badge"><span class="badge-icon"></span></div>
+            <div class="flow-label">
+              <span class="flow-title">Final allocation</span>
+              <span class="flow-sub" data-sub="9">Not run</span>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Module detail rail (unchanged runner UI, per module) -->
+        <div class="rail">
+
+          <section class="module" data-module="1">
+            <div class="rail-marker"><span class="rail-num">1</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Fetch raw data</h2>
+                  <p class="card-desc">Pulls GRC lines and every master/filter table from the chosen source. <a href="#" class="link" data-goto="module-1">Configure →</a></p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+              <button type="button" class="m1-toggle" id="m1-toggle" aria-expanded="false">
+                <span class="m1-caret">▸</span> Individual datasets — run one requirement or table on its own (always fetches from Oracle)
+              </button>
+              <div class="m1-panel" id="m1-panel" hidden></div>
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+          <section class="module" data-module="2">
+            <div class="rail-marker"><span class="rail-num">2</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Build BARCODE × STORE grid</h2>
+                  <p class="card-desc">Enrich GRC + item master, cross-join active stores, add lifecycle / article grid / ALLOCATION_OPTION. <a href="#" class="link" data-goto="module-2">Configure →</a></p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+          <section class="module" data-module="3">
+            <div class="rail-marker"><span class="rail-num">3</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Apply system filters</h2>
+                  <p class="card-desc">CAT6 / MC / CLR / Block filters — annotate Y/N per row, nothing dropped yet. <a href="#" class="link" data-goto="module-3">Configure →</a></p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+          <section class="module" data-module="4">
+            <div class="rail-marker"><span class="rail-num">4</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Manual filters</h2>
+                  <p class="card-desc">Exclusion rules on top of system filters. <a href="#" class="link" data-goto="module-4">Configure →</a></p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+
+              <div class="card-body">
+                <div class="filter-builder">
+                  <div class="col-picker">
+                    <label>Add column
+                      <select id="col-picker-select">
+                        <option value="">— pick a column —</option>
+                      </select>
+                    </label>
+                    <button type="button" id="add-col-btn" class="btn btn-outline btn-sm">+ Add column</button>
+                  </div>
+                  <div class="table-scroll">
+                    <table id="manual-filters">
+                      <thead><tr id="manual-header"></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                  <button type="button" id="add-row" class="btn btn-outline btn-sm">+ Add row</button>
+                </div>
+              </div>
+
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+          <section class="module" data-module="5">
+            <div class="rail-marker"><span class="rail-num">5</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Join requirements</h2>
+                  <p class="card-desc">Join all 7 requirement tables onto the base rows. <a href="#" class="link" data-goto="module-5">Configure →</a></p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+          <section class="module" data-module="6">
+            <div class="rail-marker"><span class="rail-num">6</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Eligible qty + final export</h2>
+                  <p class="card-desc">Compute ELIGIBLE_QTY, round to 2dp, export final Excel. <a href="#" class="link" data-goto="module-6">Configure →</a></p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+          <section class="module" data-module="8">
+            <div class="rail-marker"><span class="rail-num">8</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Option listing — YES/NO flag</h2>
+                  <p class="card-desc">Runs the colour option-listing pipeline (Oracle download → requirements → sell-through → engine), then adds <b>OPTION_LIST_TAG</b> (YES/NO), <b>OPTION_QTY</b> and <b>OPTION_REMARK</b> to the Module 6 grid, matched on store + concept + size group. Takes about 50 minutes with the Oracle steps. <a href="#" class="link" data-goto="ol-run">All options →</a></p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+              <div class="card-body">
+                <div class="ol-modsteps" id="ol-mod-steps">
+                  <label><input type="checkbox" value="00" checked> 00 Download <em>Oracle</em></label>
+                  <label><input type="checkbox" value="02" checked> 02 GRC</label>
+                  <label><input type="checkbox" value="03" checked> 03 REQ</label>
+                  <label><input type="checkbox" value="07" checked> 07 Sell-through <em>Oracle</em></label>
+                  <label><input type="checkbox" value="08" checked> 08 Eligibility</label>
+                  <label><input type="checkbox" value="04" checked> 04 Engine</label>
+                  <label><input type="checkbox" value="05" checked> 05 Summary</label>
+                  <label><input type="checkbox" value="06" checked> 06 Audit</label>
+                </div>
+                <p class="ol-note" style="margin:6px 0 0">With the <b>Sample CSVs</b> source selected, the two Oracle steps (00, 07) are skipped and the files already in <code>output/option_listing/</code> are used.</p>
+              </div>
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+          <section class="module" data-module="9">
+            <div class="rail-marker"><span class="rail-num">9</span></div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <h2>Final allocation</h2>
+                  <p class="card-desc">Serves store × dept × display groups from the lowest FILL_RATE up. Round 1 gives each row its <b>MIN</b> packs, later rounds top up towards <b>MAX</b> (pieces are always a multiple of DESC4). Every quantity is subtracted from the barcode's GRC and from each requirement used in the row's ELIGIBLE_QTY. Adds <b>ALLOC_QTY</b>, the per-round split and what is left. Uses the Module 8 output; rules are in <code>allocation</code> in the config file.</p>
+                </div>
+                <button type="button" class="btn btn-outline run-btn">Run module</button>
+              </div>
+              <ol class="steps"></ol>
+              <div class="files"></div>
+              <pre class="error" hidden></pre>
+            </div>
+          </section>
+
+        </div>
+      </section>
+
+      <!-- =========== MODULE editor views (populated by JS) =========== -->
+      <section class="view" data-view="module-1" hidden>
+        <div class="view-body" id="module-1-body"></div>
+      </section>
+      <section class="view" data-view="module-2" hidden>
+        <div class="view-body" id="module-2-body"></div>
+      </section>
+      <section class="view" data-view="module-3" hidden>
+        <div class="view-body" id="module-3-body"></div>
+      </section>
+      <section class="view" data-view="module-4" hidden>
+        <div class="view-body" id="module-4-body"></div>
+      </section>
+      <section class="view" data-view="module-5" hidden>
+        <div class="view-body" id="module-5-body"></div>
+      </section>
+      <section class="view" data-view="module-6" hidden>
+        <div class="view-body" id="module-6-body"></div>
+      </section>
+      <section class="view" data-view="module-7" hidden>
+        <div class="view-body" id="module-7-body"></div>
+      </section>
+
+      <!-- =========== CAT6 RULES editor view =========== -->
+      <section class="view" data-view="grc-rules" hidden>
+        <div class="view-body" id="grc-rules-body"></div>
+      </section>
+
+      <section class="view" data-view="cat6-rules" hidden>
+        <div class="view-body" id="cat6-rules-body"></div>
+      </section>
+
+      <!-- =========== SPARKY_REQ RULES editor view =========== -->
+      <section class="view" data-view="sparky-rules" hidden>
+        <div class="view-body" id="sparky-rules-body"></div>
+      </section>
+
+      <!-- =========== BARCODE_REQ RULES editor view =========== -->
+      <section class="view" data-view="barcode-rules" hidden>
+        <div class="view-body" id="barcode-rules-body"></div>
+      </section>
+
+      <!-- =========== MC_REQ RULES editor view =========== -->
+      <section class="view" data-view="mc-rules" hidden>
+        <div class="view-body" id="mc-rules-body"></div>
+      </section>
+
+      <!-- =========== OPTION_REQ RULES editor view =========== -->
+      <section class="view" data-view="option-rules" hidden>
+        <div class="view-body" id="option-rules-body"></div>
+      </section>
+
+      <!-- =========== ARTICLE_REQ RULES editor view =========== -->
+      <section class="view" data-view="art-rules" hidden>
+        <div class="view-body" id="art-rules-body"></div>
+      </section>
+
+      <!-- =========== MRP_REQ RULES editor view =========== -->
+      <section class="view" data-view="mrp-rules" hidden>
+        <div class="view-body" id="mrp-rules-body"></div>
+      </section>
+
+      <!-- =========== SZ_REQ RULES editor view =========== -->
+      <section class="view" data-view="sz-rules" hidden>
+        <div class="view-body" id="sz-rules-body"></div>
+      </section>
+
+      <!-- =========== Base-view RULES editor views =========== -->
+      <section class="view" data-view="alloc-rules" hidden>
+        <div class="view-body" id="alloc-rules-body"></div>
+      </section>
+      <section class="view" data-view="wh-stock-rules" hidden>
+        <div class="view-body" id="wh-stock-rules-body"></div>
+      </section>
+      <section class="view" data-view="wk-sl-icode-rules" hidden>
+        <div class="view-body" id="wk-sl-icode-rules-body"></div>
+      </section>
+      <section class="view" data-view="block-list-rules" hidden>
+        <div class="view-body" id="block-list-rules-body"></div>
+      </section>
+      <section class="view" data-view="alloc-level-rules" hidden>
+        <div class="view-body" id="alloc-level-rules-body"></div>
+      </section>
+      <section class="view" data-view="art2-rules" hidden>
+        <div class="view-body" id="art2-rules-body"></div>
+      </section>
+      <section class="view" data-view="mc2-rules" hidden>
+        <div class="view-body" id="mc2-rules-body"></div>
+      </section>
+      <section class="view" data-view="mrp2-rules" hidden>
+        <div class="view-body" id="mrp2-rules-body"></div>
+      </section>
+
+      <!-- =========== RESULTS + NUMBER JOURNEY view =========== -->
+      <section class="view" data-view="results" hidden>
+        <div class="view-body" id="results-body"></div>
+      </section>
+
+      <!-- =========== FILES & DOWNLOADS view (Modules 1-8) =========== -->
+      <section class="view" data-view="files" hidden>
+        <div class="view-body" id="files-body"></div>
+      </section>
+
+      <!-- =========== OPTION LISTING views =========== -->
+      <section class="view" data-view="ol-run" hidden>
+        <div class="view-body" id="ol-run-body"></div>
+      </section>
+
+      <section class="view" data-view="ol-results" hidden>
+        <div class="view-body" id="ol-results-body"></div>
+      </section>
+
+      <section class="view" data-view="ol-params" hidden>
+        <div class="view-body" id="ol-params-body"></div>
+      </section>
+
+      <section class="view" data-view="ol-queries" hidden>
+        <div class="view-body" id="ol-queries-body"></div>
+      </section>
+
+      <section class="view" data-view="ol-grid" hidden>
+        <div class="view-body" id="ol-grid-body"></div>
+      </section>
+
+      <section class="view" data-view="ol-dash" hidden>
+        <div class="view-body" id="ol-dash-body"></div>
+      </section>
+
+      <section class="view" data-view="ol-files" hidden>
+        <div class="view-body" id="ol-files-body"></div>
+      </section>
+
+      <section class="view" data-view="ol-docs" hidden>
+        <div class="view-body" id="ol-docs-body"></div>
+      </section>
+
+      <!-- =========== LOGS view =========== -->
+      <section class="view" data-view="logs" hidden>
+        <div class="view-body" id="logs-body"></div>
+      </section>
+
+      <!-- =========== MOST CHANGED PARAMETERS view =========== -->
+      <section class="view" data-view="param-stats" hidden>
+        <div class="view-body" id="param-stats-body"></div>
+      </section>
+
+      <!-- =========== FLOW DOCUMENTATION view (auto-generated) =========== -->
+      <section class="view" data-view="docs" hidden>
+        <div class="view-body" id="docs-body"></div>
+      </section>
+
+      <!-- =========== SCHEMA MAP view (CK_A2166 view dependency explorer) =========== -->
+      <section class="view" data-view="schema-map" hidden>
+        <div class="view-body" id="schema-map-body"></div>
+      </section>
+
+      <!-- =========== ALL KNOBS view (management-level parameter dashboard) =========== -->
+      <section class="view" data-view="all-knobs" hidden>
+        <div class="view-body" id="all-knobs-body"></div>
+      </section>
+
+      <!-- =========== QUERY editor view =========== -->
+      <section class="view" data-view="query" hidden>
+        <div class="view-body" id="query-body"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============ Settings modal (advanced/legacy) ============ -->
+  <div id="settings-overlay" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Advanced settings</h2>
+          <p class="card-desc">Legacy settings panel — most editing now lives in the module drawer views on the left.</p>
+        </div>
+        <button type="button" class="modal-close" id="settings-close">×</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="tab-btn active" data-tab="sources">Data sources · Module 1</button>
+        <button type="button" class="tab-btn" data-tab="filters">System filters · Module 3</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tab-pane" data-pane="sources">
+          <p class="hint">Change the SQL query (used when source = Oracle DB) or the CSV filename (used when source = Sample CSVs) for each dataset. If a table or view gets renamed, edit it here.</p>
+          <div id="sources-list"></div>
+        </div>
+        <div class="tab-pane" data-pane="filters" hidden>
+          <p class="hint">Turn a filter <strong>off</strong> to make it a pass-through — it stops affecting which rows pass, without deleting any logic.</p>
+          <div id="filters-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="settings-reset" class="btn btn-outline btn-sm">Reset to defaults</button>
+        <div class="modal-footer-right">
+          <span id="settings-status" class="muted"></span>
+          <button type="button" id="settings-save" class="btn btn-primary">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.FILTER_COLUMNS = [
+      "STORE_NAME", "SITE_CODE", "CLUSTER_TYPE", "STATE", "STORE_GRADE", "REGION_TYPE",
+      "BARCODE",
+      "ATTRIBUTE1", "DIVISION", "SECTION", "DEPARTMENT", "DISPLAY_TYPE",
+      "ARTICLE_NAME", "MRP", "SEASON", "CONCEPT_NEW", "SZ_GRP", "COLOR",
+      "CAT1", "CAT2", "CAT3", "CAT4", "CAT5", "CAT6",
+      "DESC1", "DESC2", "DESC3", "DESC4", "DESC5", "DESC6"
+    ];
+    window.DEFAULT_COLUMNS = ["STORE_NAME", "ATTRIBUTE1", "DIVISION"];
+    // Metadata used by app.js to render module editor views.
+    window.MODULE_META = {
+      "1": {
+        title: "Module 1 — Fetch raw data",
+        desc:  "Configure per-dataset source (Oracle or CSV), edit the SQL query and CSV filename for each of the 16 datasets fetched in this module.",
+        sections: [{ kind: "datasets" }],
+      },
+      "2": {
+        title: "Module 2 — Build grid + enrichments",
+        desc:  "Configure lifecycle join, ALLOCATION_OPTION formula, and article grid join. Toggle each enrichment on/off.",
+        sections: [
+          { kind: "enrichment", key: "lifecycle" },
+          { kind: "enrichment", key: "allocation_option" },
+          { kind: "enrichment", key: "article_grid" },
+        ],
+      },
+      "3": {
+        title: "Module 3 — System filters",
+        desc:  "Configure CAT6 / MC / CLR / Block filters. Enable/disable, change match columns, or change the pass value.",
+        sections: [
+          { kind: "filter", key: "cat6" },
+          { kind: "filter", key: "mc_listing" },
+          { kind: "filter", key: "clr_concept" },
+          { kind: "filter", key: "block", noMatch: true },
+        ],
+      },
+      "4": {
+        title: "Module 4 — Manual filters",
+        desc:  "Exclusion rules on top of the system filters. Each row is one rule (row-level AND, multi-row OR). Blank cell = any value.",
+        sections: [{ kind: "manual_filters" }],
+      },
+      "5": {
+        title: "Module 5 — Join requirements",
+        desc:  "Configure the 8 requirement joins. Each can be enabled/disabled individually and its join columns edited.",
+        sections: [
+          { kind: "requirement", key: "barcode_req" },
+          { kind: "requirement", key: "mc_req" },
+          { kind: "requirement", key: "article_req" },
+          { kind: "requirement", key: "mrp_req" },
+          { kind: "requirement", key: "option_req" },
+          { kind: "requirement", key: "sparky_req" },
+          { kind: "requirement", key: "size_req" },
+          { kind: "requirement", key: "table_req" },
+        ],
+      },
+      "6": {
+        title: "Module 6 — Eligible qty + final export",
+        desc:  "Configure the ELIGIBLE_QTY formula: which REQ columns are always in the min(), and the priority rules that pick the third REQ per row.",
+        sections: [{ kind: "eligible_qty" }],
+      },
+      "7": {
+        title: "Module 7 — Sort + export",
+        desc:  "Define the sort order for the final output. Add as many sort keys as you need — the first key is the primary sort, each subsequent key breaks ties. Numeric columns (ELIGIBLE_QTY, REQ values) sort numerically; text columns sort case-insensitively. Module 7 reads Module 6's unsorted grid, so you can re-run it without re-running Modules 1–6.",
+        sections: [{ kind: "sorting" }],
+      },
+    };
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='m1_panel.js') }}"></script>
+  <script src="{{ url_for('static', filename='option_listing.js') }}"></script>
+  <script src="{{ url_for('static', filename='files.js') }}"></script>
+</body>
+</html>

@@ -1,70 +1,120 @@
-# Option Listing — review build
+# Allocation — GRC base file builder
 
-A new preview application based on the agreed option-first rules. The original scripts remain untouched. No original credentials, production extracts or uploaded source files are included.
+A Flask app that builds the GRC-based allocation base file as **4 independent
+modules**. Each module reads the previous module's output from disk and
+writes its own — so you can re-run Module 4 (manual filters) repeatedly
+without re-fetching data or re-running the joins.
 
-## Run locally
-
-Python 3.12+ and Node 20.19+ are required.
+## Setup
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cd frontend
-npm ci
-npm run build
-cd ..
-export OPTION_LISTING_API_KEY="your-generated-secret"
-python -m uvicorn app.api:create_app --factory --host 127.0.0.1 --port 8000
+.venv\Scripts\activate            # PowerShell on Windows
+pip install -r requirements.txt
+copy .env.example .env             # then edit if needed
 ```
 
-Open http://127.0.0.1:8000/ui/ and enter the configured access key. The frontend keeps the key only in page memory. API documentation is at /docs. SQLite is used for a local preview unless DATABASE_URL is supplied. For PostgreSQL use the environment template; create the database before starting. Do not expose this review build publicly.
+`cx_Oracle` needs the Oracle Instant Client on PATH — only required for DB mode.
 
-For frontend development run `npm run dev` inside frontend; Vite proxies the API to port 8000. The scarcity example is loaded automatically. Upload normalized Supply, Demand and Targets CSV files to replace it. CSV headers are the same field names as the JSON model; sample files are in examples/.
-
-## Agreed allocation rules
-
-- An option is the product/concept identity. Color is a separate field; family groups related colors. Do not use a color-bearing legacy concept string as the product identifier without an approved mapping.
-- Required color quantity is grid_sets × pack_size for PLANNED and twice that for READY.
-- Every new target gets a first-family coverage attempt before any optional extra families or colors.
-- One individual color must supply the full minimum. Partial colors cannot be combined to make a qualifying listing.
-- A previous YES store-option stays active and receives no duplicate new listing allocation. Replenishment is a separate workflow.
-- PLANNED is processed before READY. Within a phase, scarce options are processed first, then store priority. Color selection uses supplied rank, available quantity and stable identifiers.
-- Each demand_group represents one shared store quantity budget across its options and colors. Define it from department, article/price range, MRP, size group and display type. Identifiers must be stable and unambiguous.
-- Holdback is outside the eligible allocation pool. It is not automatically a store reserve. Rates are editable and saved with the run.
-- Store reserve is assigned quantity minus initial dispatch. The dispatch fraction defaults to unspecified; previews then show no invented reserve quantities. When configured, dispatch rounds down to full packs.
-- Additional families and colors are separate opt-in settings, both disabled initially.
-
-## API contract
-
-All operational endpoints require `Authorization: Bearer <key>`.
-
-| Endpoint | Purpose |
-| --- | --- |
-| GET /health | Connectivity check |
-| POST /imports/validate | Validate three CSV strings into normalized inputs |
-| POST /runs | Persist an immutable allocation preview; Idempotency-Key header required |
-| GET /runs/{id} | Retrieve the saved result |
-
-Repeated identical requests with the same idempotency key return the same run. Different inputs with that key return HTTP 409. A new key creates a new preview, not a dispatch or stock commitment. All runs preserve their policy and input snapshot. Supply, demand and target duplicates are rejected; aggregate source data before import.
-
-## Validation
+## Run
 
 ```bash
-python -m pytest -q -s
-cd frontend
-npm test
-npm run build
+python app.py
 ```
 
-Backend checks cover the scarce-option regression, READY multiplier, multi-color families, minimum quantities, holdback, existing YES, configurable splits, extras, quantity conservation, input order independence, persistent retrieval, concurrent idempotency, authentication, CSV imports and 200 stores. Randomized tests exercise 100 additional quantity scenarios. Frontend tests cover validation, policy submission, results, filtering and stale-result notices.
+Open http://127.0.0.1:5000. Each module has its own **Run** button, live step
+list, and download links. Every module's card has a **"How this works"**
+expander with the exact match/join columns for its steps — the same logic
+is documented below.
 
-## Scope and limitations
+## Module 1 — Fetch raw data
 
-This is a reviewable allocation preview foundation, not a production rollout. PostgreSQL configuration is included; automated database tests currently use SQLite. The engine is a deterministic greedy heuristic, not a solver guaranteeing the maximum feasible coverage under all competing demand and supply constraints. Uncovered targets are reported explicitly.
+Pulls every raw dataset from the chosen source (CSV or DB) and saves each
+as-is to `output/module1/*.csv`. No joining or filtering happens here.
 
-Pack size is currently the total unit count from prepack. Exact barcode/size composition validation requires a separate pack-component dataset. Grid sets must be supplied explicitly for each target; grade-to-grid master integration is pending and missing grids are rejected.
+| Dataset | DB query | Notes |
+|---|---|---|
+| GRC | `V_GRC` where `GRC_DATE >= TRUNC(SYSDATE-2,'DD')` | Columns: `BARCODE, GRC_Q` |
+| Store master | `t_store_opening_date` | Full row |
+| Item master | `V_ITEM_MASTER` | Key column used later: `ICODE` (= barcode) |
+| CAT6 filter | `v_cat6_list` | `CAT6, STORE_NAME, CAT6_LIST` |
+| MC listing filter | `t_store_mc_listing` | `STORE_NAME, DEPARTMENT, MC_LISTING` |
+| Block filter | `t_store_item_block_list` | `ST_NM, DEPARTMENT, HOLD_ITEM, HOLD_FIELDS, HOLD_KEYS, HOLD_LIST` |
+| CLR concept filter | `T_CLR_CONCEPT_AW26_V1` | `STORE, DEPARTMENT, DISPLAY_TYPE, ARTICLE_NAME, MRP, CONCEPT_NEW, LIST_TAG, ...` |
 
-Oracle extraction and legacy product identity mapping, grade/grid source joins, LY ranking and eligibility holds, READY family limits, buyer exclusions, durable store reserve balances, actual dispatch/replenishment, release/reassignment rules, roles, approval flow and migrations are pending integrations. Existing YES snapshots must be provided by the caller; the preview does not infer live inventory or subtract historical quantities. Demand inputs must already represent current new-allocation headroom.
+## Module 2 — Build BARCODE × STORE grid
 
-Before enabling transactions, confirm the dispatch/reserve policy, family expansion policy and product mapping against representative real data. Production stock commitments need transactional locking and a ledger independent of immutable previews.
+Reads Module 1's output.
+
+1. **Enrich GRC with item master** — join key: `grc.BARCODE = item_master.ICODE`.
+   Multiple GRC lines for the same barcode are summed into one `GRC_Q` first.
+   Pulls in `ATTRIBUTE1, DIVISION, SECTION, DEPARTMENT, DISPLAY_TYPE, ARTICLE_NAME, MRP, CAT1-CAT6, DESC1-DESC6, COLOR, CONCEPT_NEW, SZ_GRP, SEASON`.
+2. **Filter to active stores** — keep rows where `STORE_STATUS = 'ACTIVE'` AND `STORE_TYPE` contains "STORE" (drops DUMMY / DC / closed / upcoming).
+3. **Build grid** — cartesian product: every enriched-GRC barcode row × every active store row. No matching key — unconditional cross-join, so row count = (# unique barcodes) × (# active stores).
+
+Output: `output/module2/grid.csv`.
+
+## Module 3 — Apply system filters
+
+Reads Module 2's grid + Module 1's filter tables. **Annotates only — never
+drops rows** here, so the full grid stays auditable.
+
+| Filter | New column | Match key | No-match default |
+|---|---|---|---|
+| CAT6 | `CAT6_LIST` | `grid.CAT6 = cat6_filter.CAT6` AND `grid.STORE_NAME = cat6_filter.STORE_NAME` | `N` |
+| MC listing | `MC_LISTING` | `grid.STORE_NAME = mc_listing_filter.STORE_NAME` AND `grid.DEPARTMENT = mc_listing_filter.DEPARTMENT` | `N` |
+| CLR concept | `CLR_LIST_TAG` | `grid.STORE_NAME = clr.STORE` AND `grid.DEPARTMENT = clr.DEPARTMENT` AND `grid.DISPLAY_TYPE = clr.DISPLAY_TYPE` AND `grid.ARTICLE_NAME = clr.ARTICLE_NAME` AND `grid.MRP = clr.MRP` AND `grid.CONCEPT_NEW = clr.CONCEPT_NEW` | `NO` |
+| Block filter | `BLOCKED` | Only `HOLD_LIST='N'` rows are active rules. Match `grid.STORE_NAME = block.ST_NM`, then for every field named in `HOLD_FIELDS` (comma-separated, e.g. `DEPARTMENT,DESC2`) compare `grid[field]` to the block row's own column value if present, else to `HOLD_ITEM`. All fields must match. | `N` |
+
+Output: `output/module3/annotated.csv`.
+
+## Module 4 — Manual filters + final export
+
+Reads Module 3's annotated grid.
+
+1. **Manual filters** → adds column `MANUAL_EXCLUDE`. This is an **exclusion
+   list**: each UI table row is one rule, columns you add via "+ Add column"
+   are the match keys. Only non-blank cells in a row participate (blank =
+   "any value", not "must be blank"). All non-blank cells in a row must
+   match for that rule to fire (AND within a row); a grid row is excluded
+   if *any* rule fires (OR across rows).
+2. **PASS flag** — a row passes only if **all** of:
+   `CAT6_LIST=Y` AND `MC_LISTING=Y` AND `CLR_LIST_TAG=YES` AND `BLOCKED=N` AND `MANUAL_EXCLUDE=N`.
+3. **Export** — `output/module4/base_final_<timestamp>.xlsx` with two sheets:
+   - **base** — only `PASS=Y` rows (the `PASS` column itself is dropped here)
+   - **full_grid** — every row, all Y/N columns + `PASS`, so you can see exactly why any row was excluded
+
+Falls back to two CSVs (`..._base.csv` / `..._full_grid.csv`) if either sheet would exceed ~1M rows.
+
+## Option Listing (AW26 colour distribution)
+
+A second pipeline hosted in the same app (sidebar group **Option Listing**):
+it decides which stores get which colour of which article, and how many units.
+Scripts are in `option_listing/` (run order `00 → 02 → 03 → 07 → 08 → 04 → 05 → 06`),
+output in `output/option_listing/`, parameters in `option_listing/ol_params.json`.
+It is independent of Modules 1–7 above (own Oracle downloads, own outputs).
+Read `option_listing/docs/OPTION_LISTING_NOTES.md` for the business rules and
+the known open issues.
+
+## Files
+
+```
+app.py                  Flask: /module/<n>/run, /stream/<job_id>, /download/<job_id>/<idx>
+config.py                env vars + paths
+pipeline/data_source.py  fetch from DB or CSV, same interface both ways
+pipeline/steps.py        business-logic building blocks (enrich, active_stores, grid, annotate_*, compute_pass)
+pipeline/modules.py      the 4 module entry points, each reading prior module's disk output
+pipeline/runner.py       generic module-job runner, emits step events to SSE
+templates/index.html     UI: one card per module, each with a "How this works" expander
+static/{app.js, style.css}
+output/module1/          raw fetched datasets
+output/module2/          grid.csv
+output/module3/          annotated.csv
+output/module4/          base_final_<timestamp>.xlsx
+```
+
+## Notes
+
+- CSV mode reads everything as strings — merges are string-based, so keys must match exactly. CSVs are read with a `utf-8` → `cp1252` → `latin1` fallback (source exports have some non-UTF8 bytes).
+- Re-running Module 1 refreshes all raw data; Modules 2-3 must then be re-run to pick it up (they read from disk, not from memory).
+- Module 4 is safe to re-run repeatedly with different manual-filter setups — it doesn't touch Modules 1-3's output.
